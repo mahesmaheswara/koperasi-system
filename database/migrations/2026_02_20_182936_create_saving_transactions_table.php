@@ -12,25 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('saving_transactions', function (Blueprint $table) {
-        $table->id();
+            $table->id();
 
-        $table->foreignId('savings_id')
-            ->constrained()
-            ->cascadeOnDelete();
+            // Hubungan ke savings (saldo)
+            $table->foreignId('savings_id')
+                ->constrained('savings') // pastikan tabel savings ada
+                ->cascadeOnDelete();
 
-        $table->enum('type', ['deposit', 'withdrawal', 'adjustment'])
-            ->index();
+            // Hubungan ke user yang memiliki transaksi
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
 
-        $table->decimal('amount', 15, 2);
-        $table->text('description')->nullable();
+            // Opsional: siapa yang membuat transaksi (misal admin)
+            $table->foreignId('created_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
 
-        $table->foreignId('created_by')
-            ->nullable()
-            ->constrained('users')
-            ->nullOnDelete();
+            // Jenis transaksi
+            $table->enum('type', ['deposit', 'withdrawal', 'adjustment'])->index();
 
-        $table->timestamps();
-    });
+            // Nominal dan deskripsi
+            $table->decimal('amount', 15, 2);
+            $table->text('description')->nullable();
+
+            $table->timestamps();
+        });
     }
 
     /**

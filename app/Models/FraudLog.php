@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class FraudLog extends Model
 {
-    //
+    protected $fillable = ['user_id','level','description'];
 }

@@ -12,41 +12,47 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('loans', function (Blueprint $table) {
-        $table->id();
+            $table->id();
 
-        $table->foreignId('user_id')
-            ->constrained()
-            ->cascadeOnDelete()
-            ->index();
+            $table->foreignId('user_id')
+                ->constrained()
+                ->cascadeOnDelete()
+                ->index();
 
-        $table->decimal('principal', 15, 2);
-        $table->decimal('interest_rate', 5, 2)->default(0.5);
-        $table->integer('tenor_months');
+            // Principal pinjaman, bisa 0 default
+            $table->decimal('principal', 15, 2)->default(0);
 
-        $table->decimal('total_interest', 15, 2);
-        $table->decimal('total_payable', 15, 2);
+            // Suku bunga per bulan
+            $table->decimal('interest_rate', 5, 2)->default(0.5);
 
-        $table->decimal('remaining_principal', 15, 2);
-        $table->decimal('remaining_interest', 15, 2);
+            $table->integer('tenor_months')->default(1);
 
-        $table->enum('status', [
-            'pending',
-            'approved',
-            'rejected',
-            'active',
-            'completed',
-            'defaulted'
-        ])->default('pending')->index();
+            // Total interest dan total payable dibuat nullable dulu agar tidak error
+            $table->decimal('total_interest', 15, 2)->nullable();
+            $table->decimal('total_payable', 15, 2)->nullable();
 
-        $table->foreignId('approved_by')
-            ->nullable()
-            ->constrained('users')
-            ->nullOnDelete();
+            // Sisa principal & interest
+            $table->decimal('remaining_principal', 15, 2)->default(0);
+            $table->decimal('remaining_interest', 15, 2)->default(0);
 
-        $table->timestamp('approved_at')->nullable();
+            $table->enum('status', [
+                'pending',
+                'approved',
+                'rejected',
+                'active',
+                'completed',
+                'defaulted'
+            ])->default('pending')->index();
 
-        $table->timestamps();
-    });
+            $table->foreignId('approved_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->timestamp('approved_at')->nullable();
+
+            $table->timestamps();
+        });
     }
 
     /**

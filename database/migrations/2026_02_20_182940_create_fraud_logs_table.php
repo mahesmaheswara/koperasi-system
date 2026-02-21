@@ -17,6 +17,7 @@ return new class extends Migration
         $table->unsignedBigInteger('user_id');
         $table->unsignedBigInteger('loan_id')->nullable();
         $table->unsignedBigInteger('created_by')->nullable();
+        $table->string('level')->default('minor');
 
         $table->enum('category', [
             'late_payment',
@@ -32,8 +33,7 @@ return new class extends Migration
         ])->index();
 
         $table->text('description');
-        $table->integer('impact_score');
-
+        $table->integer('impact_score')->default(0);
         $table->timestamps();
 
         // FOREIGN KEYS EXPLICIT
