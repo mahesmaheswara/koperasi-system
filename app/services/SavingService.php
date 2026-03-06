@@ -1,82 +1,118 @@
 <?php
+
 namespace App\Services;
 
-use App\Models\User;
 use App\Models\Savings;
 use App\Models\SavingTransaction;
 use Illuminate\Support\Facades\DB;
+use Exception;
 
 class SavingService
 {
     /**
-     * Deposit saldo ke user
-     * @return SavingTransaction
+     * Deposit uang ke tabungan user
      */
-    public static function deposit(int $userId, float $amount, string $description): SavingTransaction
+    public static function deposit(int $userId, float $amount, string $description = null): array
     {
         if ($amount <= 0) {
-            throw new \Exception("Deposit amount must be greater than 0");
+            throw new Exception("Deposit amount must be greater than 0");
         }
 
         return DB::transaction(function () use ($userId, $amount, $description) {
-            // Ambil atau buat record savings jika belum ada
+
+            // Ambil atau buat savings
             $savings = Savings::firstOrCreate(
                 ['user_id' => $userId],
-                ['balance' => 0, 'status' => 'active']
+                [
+                    'balance' => 0,
+                    'status' => 'active'
+                ]
             );
 
-            // Update saldo
+            // Update balance
             $savings->balance += $amount;
             $savings->save();
 
-            // Buat transaksi deposit
+            // Simpan log transaksi
             $transaction = SavingTransaction::create([
                 'savings_id' => $savings->id,
-                'user_id'    => $userId,
-                'type'       => 'deposit',
-                'amount'     => $amount,
-                'description'=> $description,
+                'user_id' => $userId,
+                'type' => 'deposit',
+                'amount' => $amount,
+                'description' => $description ?? 'Deposit',
+                'transaction_date' => now()
             ]);
 
-            return $transaction; // <- return transaksi supaya bisa diakses di luar
+            return [
+                'transaction' => $transaction,
+                'balance' => $savings->balance
+            ];
         });
     }
 
     /**
-     * Withdraw saldo user
-     * @return SavingTransaction
+     * Penarikan uang dari tabungan
      */
-    public static function withdraw(int $userId, float $amount, string $description): SavingTransaction
+    public static function withdraw(int $userId, float $amount, string $description = null): array
     {
         if ($amount <= 0) {
-            throw new \Exception("Withdraw amount must be greater than 0");
+            throw new Exception("Withdraw amount must be greater than 0");
         }
 
-        // Ambil record savings
-        $savings = Savings::where('user_id', $userId)->first();
-        if (!$savings) {
-            throw new \Exception("User belum memiliki saldo");
-        }
+        return DB::transaction(function () use ($userId, $amount, $description) {
 
-        if ($amount > $savings->balance) {
-            throw new \Exception("Insufficient balance");
-        }
+            $savings = Savings::where('user_id', $userId)->first();
 
-        return DB::transaction(function () use ($userId, $amount, $description, $savings) {
+            if (!$savings) {
+                throw new Exception("Savings account not found");
+            }
+
+            if ($amount > $savings->balance) {
+                throw new Exception("Insufficient balance");
+            }
+
             // Kurangi saldo
             $savings->balance -= $amount;
             $savings->save();
 
-            // Buat transaksi withdrawal
+            // Log transaksi
             $transaction = SavingTransaction::create([
                 'savings_id' => $savings->id,
-                'user_id'    => $userId,
-                'type'       => 'withdrawal',
-                'amount'     => $amount,
-                'description'=> $description,
+                'user_id' => $userId,
+                'type' => 'withdrawal',
+                'amount' => $amount,
+                'description' => $description ?? 'Withdrawal',
+                'transaction_date' => now()
             ]);
 
-            return $transaction; // <- return transaksi supaya bisa diakses di luar
+            return [
+                'transaction' => $transaction,
+                'balance' => $savings->balance
+            ];
         });
+    }
+
+    /**
+     * Cek saldo user
+     */
+    public static function getBalance(int $userId): float
+    {
+        $savings = Savings::where('user_id', $userId)->first();
+
+        if (!$savings) {
+            return 0;
+        }
+
+        return $savings->balance;
+    }
+
+    /**
+     * Ambil riwayat transaksi
+     */
+    public static function getTransactions(int $userId)
+    {
+        return SavingTransaction::where('user_id', $userId)
+        ->orderBy('created_at', 'desc')
+        ->get();
     }
 }

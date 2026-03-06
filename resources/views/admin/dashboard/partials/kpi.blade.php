@@ -1,0 +1,3 @@
+<div id="kpi-container">
+    Loading KPI...
+</div>

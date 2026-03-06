@@ -21,4 +21,18 @@ class SavingTransaction extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    protected static function booted()
+    {
+        static::creating(function ($transaction) {
+            if (empty($transaction->user_id) && $transaction->savings) {
+                $transaction->user_id = $transaction->savings->user_id;
+            }
+        });
+    }
+
+    public function savings()
+    {
+        return $this->belongsTo(Savings::class, 'savings_id', 'id');
+    }
 }
