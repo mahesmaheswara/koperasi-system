@@ -1,11 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\DashboardApiController;
-use App\Http\Controllers\Admin\LoanController;
-use App\Http\Controllers\Admin\PaymentController;
-use App\Http\Controllers\Admin\LoanApprovalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,27 +14,21 @@ Route::get('/', function () {
 
 /*
 |--------------------------------------------------------------------------
-| User Routes
+| Authenticated User
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth','verified'])->group(function(){
 
-    Route::get('/dashboard', function () {
+    Route::get('/dashboard', function(){
         return view('dashboard');
     })->name('dashboard');
-
-    Route::controller(ProfileController::class)->group(function () {
-        Route::get('/profile', 'edit')->name('profile.edit');
-        Route::patch('/profile', 'update')->name('profile.update');
-        Route::delete('/profile', 'destroy')->name('profile.destroy');
-    });
 
 });
 
 /*
 |--------------------------------------------------------------------------
-| Admin Routes
+| Admin Panel
 |--------------------------------------------------------------------------
 */
 
@@ -50,77 +39,70 @@ Route::prefix('admin')
 
     /*
     |--------------------------------------------------------------------------
-    | Dashboard Views
+    | Dashboard
     |--------------------------------------------------------------------------
     */
 
-    Route::prefix('dashboard')->group(function(){
+    Route::get('/dashboard', function(){
+        return view('admin.dashboard.index');
+    })->name('dashboard');
 
-        Route::get('/', fn() => view('admin.dashboard.overview'))
-            ->name('dashboard');
-
-        Route::get('/financial', fn() => view('admin.dashboard.financial'))
-            ->name('dashboard.financial');
-
-        Route::get('/risk', fn() => view('admin.dashboard.risk'))
-            ->name('dashboard.risk');
-
-        Route::get('/shu', fn() => view('admin.dashboard.shu'))
-            ->name('dashboard.shu');
-
-        Route::get('/member', fn() => view('admin.dashboard.member-analytic'))
-            ->name('dashboard.member');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Dashboard API
-        |--------------------------------------------------------------------------
-        */
-
-        Route::get('/summary', [DashboardApiController::class,'summary']);
-        Route::get('/loan-status-chart', [DashboardApiController::class,'loanStatusChart']);
-        Route::get('/top-loans', [DashboardApiController::class,'topLoans']);
-        Route::get('/monthly-loans', [DashboardApiController::class,'monthlyLoans']);
-        Route::get('/monthly-savings', [DashboardApiController::class,'monthlySavings']);
-        Route::get('/income-distribution', [DashboardApiController::class,'incomeDistribution']);
-        Route::get('/top-members', [DashboardApiController::class,'topMembers']);
-    });
 
     /*
     |--------------------------------------------------------------------------
-    | Loan Management
+    | Anggota
     |--------------------------------------------------------------------------
     */
 
-    Route::resource('loans', LoanController::class);
+    Route::resource('anggota', \App\Http\Controllers\Admin\AnggotaController::class);
 
-    Route::post('loans/{loan}/approve',
-        [LoanApprovalController::class, 'approve']
-    )->name('loans.approve');
 
     /*
     |--------------------------------------------------------------------------
-    | Payment Routes (Single Source)
+    | Simpanan
     |--------------------------------------------------------------------------
     */
 
-    Route::get('loans/{loan}/payment',
-        [PaymentController::class, 'create']
-    )->name('loans.payment');
+    Route::resource('simpanan', \App\Http\Controllers\Admin\SimpananController::class);
 
-    Route::post('loans/{loan}/payment',
-        [PaymentController::class, 'store']
-    )->name('loans.payment.store');
 
     /*
     |--------------------------------------------------------------------------
-    | Print
+    | Pinjaman
     |--------------------------------------------------------------------------
     */
 
-    Route::get('loans/{loan}/print',
-        [LoanController::class, 'print']
-    )->name('loans.print');
+    Route::resource('pinjaman', \App\Http\Controllers\Admin\PinjamanController::class);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Loan Approval
+    |--------------------------------------------------------------------------
+    */
+
+    Route::post(
+        'pinjaman/{pinjaman}/approve',
+        [\App\Http\Controllers\Admin\LoanApprovalController::class, 'approve']
+    )->name('pinjaman.approve');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        'pinjaman/{pinjaman}/payment',
+        [\App\Http\Controllers\Admin\PaymentController::class, 'create']
+    )->name('pinjaman.payment');
+
+    Route::post(
+        'pinjaman/{pinjaman}/payment',
+        [\App\Http\Controllers\Admin\PaymentController::class, 'store']
+    )->name('pinjaman.payment.store');
+
 });
 
 /*

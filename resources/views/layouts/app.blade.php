@@ -1,44 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Global CSS -->
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f5f7fa;
-        }
-
-        .admin-wrapper {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .admin-content {
-            flex: 1;
-            padding: 30px;
-        }
-    </style>
 </head>
+
 <body>
 
-    <div class="admin-wrapper">
+@include('components.sidebar')
 
-        {{-- Sidebar --}}
-        @include('admin.layouts.sidebar')
+<div class="main-content">
 
-        {{-- Main Content --}}
-        <div class="admin-content">
-            @yield('content')
-        </div>
+    @yield('content')
 
-    </div>
+</div>
+
+<script src="{{ asset('js/sidebar.js') }}"></script>
 
 </body>
 </html>
