@@ -5,51 +5,63 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /**
-     * Mass assignable attributes
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
         'role',
+        'is_active',
     ];
 
-    /**
-     * Hidden attributes
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Attribute casting
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
         ];
     }
 
     /*
     |--------------------------------------------------------------------------
-    | Relationships
+    | RELATIONSHIPS
     |--------------------------------------------------------------------------
     */
 
-    public function savings(): HasOne
+    /** Semua akun simpanan (bisa 3: pokok, wajib, sukarela) */
+    public function savings(): HasMany
     {
-        return $this->hasOne(Savings::class);
+        return $this->hasMany(Savings::class);
+    }
+
+    /** Shortcut ke simpanan sukarela */
+    public function savingsSukarela(): HasOne
+    {
+        return $this->hasOne(Savings::class)->where('type', Savings::TYPE_SUKARELA);
+    }
+
+    /** Shortcut ke simpanan wajib */
+    public function savingsWajib(): HasOne
+    {
+        return $this->hasOne(Savings::class)->where('type', Savings::TYPE_WAJIB);
+    }
+
+    /** Shortcut ke simpanan pokok */
+    public function savingsPokok(): HasOne
+    {
+        return $this->hasOne(Savings::class)->where('type', Savings::TYPE_POKOK);
     }
 
     public function loans(): HasMany
@@ -64,7 +76,23 @@ class User extends Authenticatable
 
     /*
     |--------------------------------------------------------------------------
-    | Model Events
+    | HELPERS
+    |--------------------------------------------------------------------------
+    */
+
+    public function getTotalSavingsBalance(): float
+    {
+        return (float) $this->savings()->sum('balance');
+    }
+
+    public function getSavingsBalanceByType(): array
+    {
+        return Savings::getBalanceByType($this->id);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MODEL EVENTS — Auto-create savings & credit score
     |--------------------------------------------------------------------------
     */
 
@@ -72,24 +100,27 @@ class User extends Authenticatable
     {
         static::created(function (User $user) {
 
-            // Only auto-create for member role
             if ($user->role !== 'member') {
                 return;
             }
 
-            // Prevent duplicate creation
-            if (!$user->savings()->exists()) {
-                $user->savings()->create([
-                    'balance' => 0,
-                    'status'  => 'active',
-                ]);
+            // Buat 3 akun simpanan (pokok, wajib, sukarela)
+            foreach (Savings::TYPES as $type) {
+                if (!$user->savings()->where('type', $type)->exists()) {
+                    $user->savings()->create([
+                        'type'    => $type,
+                        'balance' => 0,
+                        'status'  => 'active',
+                    ]);
+                }
             }
 
+            // Buat credit score awal
             if (!$user->creditScore()->exists()) {
                 $user->creditScore()->create([
-                    'score'            => 100,
-                    'status'           => 'good',
-                    'last_updated_at'  => now(),
+                    'score'           => 100,
+                    'status'          => 'good',
+                    'last_updated_at' => now(),
                 ]);
             }
         });

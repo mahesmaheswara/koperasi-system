@@ -1,0 +1,333 @@
+/* ============================================================
+   cards.css — Summary Cards, Financial Card, Chart Card
+   ============================================================ */
+
+/* ── Summary Cards Grid ────────────────────────────────────── */
+.summary-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1280px) { .summary-cards-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px)  { .summary-cards-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px)  { .summary-cards-grid { grid-template-columns: 1fr; } }
+
+/* ── Summary Card ──────────────────────────────────────────── */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--primary));
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.summary-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+  border-color: var(--card-accent, var(--primary));
+}
+
+.summary-card.active {
+  border-color: var(--card-accent, var(--primary));
+  box-shadow: 0 0 0 3px rgba(26,86,219,.08), var(--shadow);
+}
+
+.summary-card-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.summary-card-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.summary-card-loading .summary-card-value {
+  display: block;
+  height: 20px;
+  width: 80%;
+}
+
+/* Card color variants */
+.summary-card[data-type="simpanan"]          { --card-accent: #10b981; }
+.summary-card[data-type="simpanan-berjangka"]{ --card-accent: #06b6d4; }
+.summary-card[data-type="pinjaman"]          { --card-accent: #1a56db; }
+.summary-card[data-type="pengeluaran"]       { --card-accent: #ef4444; }
+.summary-card[data-type="pemasukan"]         { --card-accent: #f59e0b; }
+.summary-card[data-type="keuntungan"]        { --card-accent: #8b5cf6; }
+
+/* ── Financial Overview Card ───────────────────────────────── */
+.financial-overview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Left: Big balance card */
+.financial-balance-card {
+  background: linear-gradient(135deg, #1a56db 0%, #1e40af 50%, #1244b0 100%);
+  padding: 28px 28px 28px 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px;
+}
+
+/* Decorative circles */
+.financial-balance-card::before,
+.financial-balance-card::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+
+.financial-balance-card::before {
+  width: 200px; height: 200px;
+  top: -60px; right: -40px;
+}
+
+.financial-balance-card::after {
+  width: 120px; height: 120px;
+  bottom: -30px; right: 60px;
+}
+
+.financial-card-icon {
+  width: 44px;
+  height: 28px;
+  background: rgba(255,255,255,.2);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: auto;
+}
+
+.financial-balance-label {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,.7);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.financial-balance-amount {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.financial-refresh-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  padding: 10px 8px;
+  cursor: pointer;
+  color: rgba(255,255,255,.9);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: translateY(-50%) rotate(180deg);
+  transition: background var(--transition);
+}
+
+.financial-refresh-btn:hover {
+  background: rgba(255,255,255,.25);
+}
+
+/* Right: Statistik Dana */
+.financial-stats {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.financial-stats-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.financial-stats-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.financial-overview-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+}
+
+/* Donut chart container */
+.donut-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stat list */
+.stat-list { display: flex; flex-direction: column; gap: 12px; }
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stat-name {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  flex: 1;
+}
+
+.stat-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ── Generic card container ────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.card-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-badge {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.card-badge.zero {
+  background: var(--border);
+  color: var(--text-muted);
+}
+
+.card-body { padding: 0; }
+
+.card-footer {
+  padding: 10px 18px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-2);
+}
+
+/* ── Chart Card ────────────────────────────────────────────── */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-card-header {
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.chart-card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chart-card-body {
+  padding: 16px;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}

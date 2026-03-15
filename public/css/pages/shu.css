@@ -1,0 +1,13 @@
+/* ============================================================
+   shu.css — Modul SHU
+   ============================================================ */
+
+.shu-status-banner {
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: .875rem;
+}
+.shu-status-banner.draft       { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
+.shu-status-banner.calculated  { background: var(--warning-light); border: 1px solid #fcd34d; color: #92400e; }
+.shu-status-banner.distributed { background: var(--success-light); border: 1px solid #6ee7b7; color: #065f46; }

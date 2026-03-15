@@ -1,17 +1,26 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardApiController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminDashboardController;
 
-Route::prefix('dashboard')
-    ->middleware('auth:sanctum')
-    ->group(function () {
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+| File ini dikosongkan karena semua AJAX endpoint dashboard sudah
+| didefinisikan di web.php dengan middleware session auth biasa.
+|
+| Alasan:
+| - Project ini berbasis Laravel Blade (bukan SPA)
+| - AJAX call dari dashboard.js adalah same-origin (tidak butuh Sanctum)
+| - auth:sanctum untuk session-based app justru menyebabkan 401 Unauthenticated
+|
+| Jika ke depan dibutuhkan API publik / mobile app, tambahkan di sini
+| dengan Sanctum token authentication yang proper.
+|--------------------------------------------------------------------------
+*/
 
-        Route::get('/summary', [DashboardApiController::class,'summary']);
-        Route::get('/financial', [DashboardApiController::class,'financial']);
-        Route::get('/risk', [DashboardApiController::class,'risk']);
-        Route::get('/shu', [DashboardApiController::class,'shu']);
-        Route::get('/member-analytics', [DashboardApiController::class,'memberAnalytics']);
+// Placeholder — user info via API jika dibutuhkan nanti
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
 });
-

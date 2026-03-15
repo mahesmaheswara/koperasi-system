@@ -5,114 +5,183 @@ namespace App\Services;
 use App\Models\Savings;
 use App\Models\SavingTransaction;
 use Illuminate\Support\Facades\DB;
-use Exception;
 
 class SavingService
 {
-    /**
-     * Deposit uang ke tabungan user
-     */
-    public static function deposit(int $userId, float $amount, string $description = null): array
-    {
+    /*
+    |--------------------------------------------------------------------------
+    | DEPOSIT
+    |--------------------------------------------------------------------------
+    */
+    public static function deposit(
+        int    $userId,
+        float  $amount,
+        string $type        = Savings::TYPE_SUKARELA,
+        string $description = null,
+        ?int   $createdBy   = null
+    ): array {
         if ($amount <= 0) {
-            throw new Exception("Deposit amount must be greater than 0");
+            throw new \Exception('Nominal deposit harus lebih dari 0.');
         }
 
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        if (!in_array($type, Savings::TYPES)) {
+            throw new \Exception("Jenis simpanan '{$type}' tidak valid.");
+        }
 
-            // Ambil atau buat savings
-            $savings = Savings::firstOrCreate(
-                ['user_id' => $userId],
-                [
-                    'balance' => 0,
-                    'status' => 'active'
-                ]
-            );
+        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy) {
 
-            // Update balance
+            $savings = Savings::getOrCreate($userId, $type);
             $savings->balance += $amount;
             $savings->save();
 
-            // Simpan log transaksi
             $transaction = SavingTransaction::create([
-                'savings_id' => $savings->id,
-                'user_id' => $userId,
-                'type' => 'deposit',
-                'amount' => $amount,
-                'description' => $description ?? 'Deposit',
-                'transaction_date' => now()
+                'savings_id'  => $savings->id,
+                'user_id'     => $userId,
+                'type'        => 'deposit',
+                'amount'      => $amount,
+                'description' => $description ?? "Setor {$type}",
+                'created_by'  => $createdBy,
             ]);
 
             return [
                 'transaction' => $transaction,
-                'balance' => $savings->balance
+                'balance'     => (float) $savings->balance,
+                'type'        => $type,
             ];
         });
     }
 
-    /**
-     * Penarikan uang dari tabungan
-     */
-    public static function withdraw(int $userId, float $amount, string $description = null): array
-    {
+    /*
+    |--------------------------------------------------------------------------
+    | WITHDRAW
+    |--------------------------------------------------------------------------
+    */
+    public static function withdraw(
+        int    $userId,
+        float  $amount,
+        string $type        = Savings::TYPE_SUKARELA,
+        string $description = null,
+        ?int   $createdBy   = null
+    ): array {
         if ($amount <= 0) {
-            throw new Exception("Withdraw amount must be greater than 0");
+            throw new \Exception('Nominal penarikan harus lebih dari 0.');
         }
 
-        return DB::transaction(function () use ($userId, $amount, $description) {
+        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy) {
 
-            $savings = Savings::where('user_id', $userId)->first();
+            $savings = Savings::where('user_id', $userId)
+                ->where('type', $type)
+                ->lockForUpdate()
+                ->first();
 
             if (!$savings) {
-                throw new Exception("Savings account not found");
+                throw new \Exception("Akun simpanan {$type} tidak ditemukan.");
             }
 
             if ($amount > $savings->balance) {
-                throw new Exception("Insufficient balance");
+                throw new \Exception("Saldo {$type} tidak mencukupi. Saldo: Rp " . number_format($savings->balance, 0, ',', '.'));
             }
 
-            // Kurangi saldo
             $savings->balance -= $amount;
             $savings->save();
 
-            // Log transaksi
             $transaction = SavingTransaction::create([
-                'savings_id' => $savings->id,
-                'user_id' => $userId,
-                'type' => 'withdrawal',
-                'amount' => $amount,
-                'description' => $description ?? 'Withdrawal',
-                'transaction_date' => now()
+                'savings_id'  => $savings->id,
+                'user_id'     => $userId,
+                'type'        => 'withdrawal',
+                'amount'      => $amount,
+                'description' => $description ?? "Tarik {$type}",
+                'created_by'  => $createdBy,
             ]);
 
             return [
                 'transaction' => $transaction,
-                'balance' => $savings->balance
+                'balance'     => (float) $savings->balance,
+                'type'        => $type,
             ];
         });
     }
 
-    /**
-     * Cek saldo user
-     */
-    public static function getBalance(int $userId): float
-    {
-        $savings = Savings::where('user_id', $userId)->first();
+    /*
+    |--------------------------------------------------------------------------
+    | ADJUST — Koreksi saldo manual oleh admin
+    |--------------------------------------------------------------------------
+    */
+    public static function adjust(
+        int    $userId,
+        float  $amount,   // bisa negatif (pengurangan) atau positif (penambahan)
+        string $type        = Savings::TYPE_SUKARELA,
+        string $description = null,
+        ?int   $createdBy   = null
+    ): array {
+        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy) {
 
-        if (!$savings) {
-            return 0;
-        }
+            $savings = Savings::getOrCreate($userId, $type);
 
-        return $savings->balance;
+            $newBalance = $savings->balance + $amount;
+
+            if ($newBalance < 0) {
+                throw new \Exception('Saldo tidak boleh minus setelah adjustment.');
+            }
+
+            $savings->balance = $newBalance;
+            $savings->save();
+
+            $transaction = SavingTransaction::create([
+                'savings_id'  => $savings->id,
+                'user_id'     => $userId,
+                'type'        => 'adjustment',
+                'amount'      => abs($amount),
+                'description' => $description ?? ($amount >= 0 ? "Koreksi tambah {$type}" : "Koreksi kurang {$type}"),
+                'created_by'  => $createdBy,
+            ]);
+
+            return [
+                'transaction' => $transaction,
+                'balance'     => (float) $savings->balance,
+                'type'        => $type,
+                'adjustment'  => $amount,
+            ];
+        });
     }
 
-    /**
-     * Ambil riwayat transaksi
-     */
-    public static function getTransactions(int $userId)
+    /*
+    |--------------------------------------------------------------------------
+    | GET BALANCE
+    |--------------------------------------------------------------------------
+    */
+    public static function getBalance(int $userId, string $type = null): float
     {
-        return SavingTransaction::where('user_id', $userId)
-        ->orderBy('created_at', 'desc')
-        ->get();
+        if ($type) {
+            return (float) Savings::where('user_id', $userId)
+                ->where('type', $type)
+                ->value('balance') ?? 0;
+        }
+
+        // Total semua type
+        return (float) Savings::where('user_id', $userId)->sum('balance');
+    }
+
+    public static function getBalanceByType(int $userId): array
+    {
+        return Savings::getBalanceByType($userId);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET TRANSACTIONS
+    |--------------------------------------------------------------------------
+    */
+    public static function getTransactions(int $userId, string $type = null)
+    {
+        $query = SavingTransaction::where('user_id', $userId)
+            ->orderBy('created_at', 'desc');
+
+        if ($type) {
+            // Join ke savings untuk filter by type
+            $query->whereHas('savings', fn($q) => $q->where('type', $type));
+        }
+
+        return $query->get();
     }
 }

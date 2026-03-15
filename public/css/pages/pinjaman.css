@@ -1,0 +1,146 @@
+/* ============================================================
+   pinjaman.css — Modul Pinjaman
+   ============================================================ */
+
+/* ── Status badges ─────────────────────────────────────────── */
+.loan-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.loan-status::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .6;
+}
+.status-pending   { background: var(--warning-light);  color: #92400e; }
+.status-active    { background: var(--success-light);  color: #065f46; }
+.status-overdue   { background: var(--danger-light);   color: #991b1b; }
+.status-completed { background: var(--primary-light);  color: var(--primary-dark); }
+.status-rejected  { background: #f1f5f9; color: var(--text-muted); }
+.status-defaulted { background: #fce7f3; color: #9d174d; }
+
+/* Installment status */
+.inst-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+.inst-unpaid  { background: #f1f5f9;           color: var(--text-muted); }
+.inst-partial { background: var(--warning-light); color: #92400e; }
+.inst-paid    { background: var(--success-light); color: #065f46; }
+.inst-overdue { background: var(--danger-light);  color: #991b1b; }
+
+/* ── Approval action bar ───────────────────────────────────── */
+.approval-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--warning-light);
+    border: 1px solid #fcd34d;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+}
+.approval-bar svg { color: var(--warning); flex-shrink: 0; }
+.approval-bar-text { flex: 1; font-size: 0.825rem; font-weight: 600; color: #92400e; }
+.approval-bar-sub  { font-size: 0.75rem; font-weight: 400; color: #a16207; }
+
+/* ── Installment table highlights ─────────────────────────── */
+.data-table tr.row-overdue td  { background: #fff5f5; }
+.data-table tr.row-paid td     { opacity: .65; }
+.data-table tr.row-partial td  { background: #fffbeb; }
+
+/* Remaining amount highlight */
+.remaining-zero    { color: var(--success); font-weight: 700; }
+.remaining-nonzero { color: var(--text-primary); font-weight: 600; }
+
+/* ── Loan info cards ───────────────────────────────────────── */
+.loan-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+@media (max-width: 900px) { .loan-info-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .loan-info-grid { grid-template-columns: 1fr; } }
+
+/* Progress bar for loan repayment */
+.repay-progress {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+.repay-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+    transition: width .5s ease;
+}
+.repay-progress-fill.danger { background: var(--danger); }
+
+/* ── Payment form ──────────────────────────────────────────── */
+.payment-summary {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 0.825rem;
+}
+.payment-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    color: var(--text-secondary);
+}
+.payment-summary-row.total {
+    font-weight: 700;
+    color: var(--text-primary);
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 8px;
+}
+
+/* ── Print styles ──────────────────────────────────────────── */
+@media print {
+    body { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; }
+    .print-header { text-align: center; margin-bottom: 24px; }
+    .print-title  { font-size: 16px; font-weight: 700; }
+    .print-sub    { font-size: 12px; color: #666; }
+    .print-table  { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .print-table th, .print-table td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    .print-table th { background: #f5f5f5; font-weight: 700; }
+    .print-footer { margin-top: 32px; display: flex; justify-content: space-between; }
+    .no-print     { display: none !important; }
+}
+
+/* Print page (screen preview) */
+.print-page {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+.print-header    { text-align: center; margin-bottom: 28px; }
+.print-kop       { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+.print-kop-sub   { font-size: 0.8rem; color: var(--text-muted); }
+.print-divider   { border: none; border-top: 2px solid var(--text-primary); margin: 12px 0 4px; }
+.print-divider2  { border: none; border-top: 1px solid var(--border); margin: 4px 0 20px; }
+.print-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-bottom: 20px; font-size: 0.825rem; }
+.print-info-row  { display: flex; gap: 8px; }
+.print-info-label{ color: var(--text-muted); min-width: 120px; }
+.print-info-val  { font-weight: 600; color: var(--text-primary); }

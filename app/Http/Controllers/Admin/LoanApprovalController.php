@@ -5,32 +5,74 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Loan;
 use App\Services\LoanService;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class LoanApprovalController extends Controller
 {
-    protected LoanService $loanService;
-
-    public function __construct(LoanService $loanService)
+    /*
+    |--------------------------------------------------------------------------
+    | APPROVE
+    |--------------------------------------------------------------------------
+    */
+    public function approve(Request $request, Loan $loan): JsonResponse
     {
-        $this->loanService = $loanService;
-    }
-
-    public function approve(Loan $loan): RedirectResponse
-    {
-        if ($loan->status !== Loan::STATUS_PENDING) {
-            return back()->with('error', 'Loan tidak bisa di-approve.');
+        if (!$loan->isPending()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pinjaman tidak dalam status pending.',
+            ], 422);
         }
 
         try {
-            $this->loanService->approveLoan($loan->id, auth()->id());
+            $approved = LoanService::approveLoan($loan->id, auth()->id());
 
-            return redirect()
-                ->route('admin.loans.show', $loan)
-                ->with('success', 'Loan berhasil di-approve.');
+            return response()->json([
+                'success' => true,
+                'message' => 'Pinjaman berhasil disetujui dan jadwal angsuran telah dibuat.',
+                'data'    => [
+                    'id'          => $approved->id,
+                    'status'      => $approved->status,
+                    'approved_at' => $approved->approved_at?->format('d M Y H:i'),
+                ],
+            ]);
 
-        } catch (\Exception $e) {
-            return back()->withErrors($e->getMessage());
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => config('app.debug') ? $e->getMessage() : 'Gagal menyetujui pinjaman.',
+            ], 500);
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | REJECT
+    |--------------------------------------------------------------------------
+    */
+    public function reject(Request $request, Loan $loan): JsonResponse
+    {
+        if (!$loan->isPending()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pinjaman tidak dalam status pending.',
+            ], 422);
+        }
+
+        try {
+            $loan->update(['status' => 'rejected']);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pinjaman berhasil ditolak.',
+                'data'    => ['id' => $loan->id, 'status' => 'rejected'],
+            ]);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => config('app.debug') ? $e->getMessage() : 'Gagal menolak pinjaman.',
+            ], 500);
         }
     }
 }

@@ -10,56 +10,35 @@ class UserObserver
 {
     /**
      * Handle the User "created" event.
+     * Auto-buat 3 akun simpanan (pokok, wajib, sukarela) untuk member baru.
      */
     public function created(User $user): void
     {
-        // Hanya untuk member
-        if ($user->role === 'member') {
-
-            Savings::create([
-                'user_id' => $user->id,
-                'balance' => 0,
-                'status' => 'active',
-            ]);
-
-            CreditScore::create([
-                'user_id' => $user->id,
-                'score' => 100,
-                'status' => 'good',
-                'last_updated_at' => now(),
-            ]);
+        if ($user->role !== 'member') {
+            return;
         }
+
+        // Buat 3 akun simpanan terpisah
+        foreach (Savings::TYPES as $type) {
+            Savings::firstOrCreate(
+                ['user_id' => $user->id, 'type' => $type],
+                ['balance' => 0, 'status' => 'active']
+            );
+        }
+
+        // Buat credit score awal
+        CreditScore::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'score'           => 100,
+                'status'          => 'good',
+                'last_updated_at' => now(),
+            ]
+        );
     }
 
-    /**
-     * Handle the User "updated" event.
-     */
-    public function updated(User $user): void
-    {
-        //
-    }
-
-    /**
-     * Handle the User "deleted" event.
-     */
-    public function deleted(User $user): void
-    {
-        //
-    }
-
-    /**
-     * Handle the User "restored" event.
-     */
-    public function restored(User $user): void
-    {
-        //
-    }
-
-    /**
-     * Handle the User "force deleted" event.
-     */
-    public function forceDeleted(User $user): void
-    {
-        //
-    }
+    public function updated(User $user): void {}
+    public function deleted(User $user): void {}
+    public function restored(User $user): void {}
+    public function forceDeleted(User $user): void {}
 }

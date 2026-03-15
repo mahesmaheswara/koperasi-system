@@ -1,0 +1,276 @@
+/* ============================================================
+   tables.css
+   ============================================================ */
+
+.data-table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.data-table th {
+  padding: 10px 18px;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 11px 18px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+
+.data-table tbody tr {
+  transition: background var(--transition);
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.data-table .empty-row td {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.data-table .empty-row td svg {
+  display: block;
+  margin: 0 auto 8px;
+  opacity: .4;
+}
+
+/* Table pagination */
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.pagination-info { flex: 1; }
+
+.pagination-btn {
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.pagination-btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Download btn */
+.btn-icon {
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.btn-icon:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* ============================================================
+   charts.css
+   ============================================================ */
+
+.chart-container {
+  position: relative;
+  width: 100%;
+}
+
+canvas { display: block; }
+
+/* ============================================================
+   dashboard.css — Page-level layout
+   ============================================================ */
+
+.dashboard-page {
+  padding: 20px 24px 40px;
+  max-width: 1600px;
+}
+
+/* ── Section spacing ───────────────────────────────────────── */
+.dashboard-section {
+  margin-bottom: 20px;
+}
+
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Online Requests 2x2 grid ──────────────────────────────── */
+.requests-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 900px) { .requests-grid { grid-template-columns: 1fr; } }
+
+/* ── Bottom section: tabel + 2 chart ──────────────────────── */
+.bottom-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 900px) { .bottom-section { grid-template-columns: 1fr; } }
+
+/* Right mini-charts (stacked) */
+.mini-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 560px) { .mini-charts { grid-template-columns: 1fr; } }
+
+/* ── Insight panel (expand from summary card click) ────────── */
+.insight-panel {
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 0 0 3px rgba(26,86,219,.06), var(--shadow);
+  animation: fadeInUp .3s ease both;
+  display: none;
+}
+
+.insight-panel.visible { display: block; }
+
+.insight-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--primary-light);
+  border-bottom: 1px solid var(--border);
+}
+
+.insight-panel-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.insight-panel-close {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; background: transparent;
+  cursor: pointer; color: var(--primary);
+  border-radius: 6px;
+  transition: background var(--transition);
+}
+
+.insight-panel-close:hover { background: rgba(26,86,219,.1); }
+
+.insight-panel-body {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 700px) { .insight-panel-body { grid-template-columns: 1fr; } }
+
+/* ── Alerts ────────────────────────────────────────────────── */
+.alerts-list { display: flex; flex-direction: column; gap: 8px; }
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.alert-item.danger  { background: var(--danger-light);  border-color: #fca5a5; }
+.alert-item.warning { background: var(--warning-light); border-color: #fcd34d; }
+.alert-item.info    { background: var(--info-light);    border-color: #93c5fd; }
+.alert-item.success { background: var(--success-light); border-color: #6ee7b7; }
+.alert-item.secondary{ background: var(--surface-2);   border-color: var(--border); }
+
+.alert-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255,255,255,.6);
+}
+
+.alert-item.danger  .alert-icon { color: var(--danger); }
+.alert-item.warning .alert-icon { color: var(--warning); }
+.alert-item.info    .alert-icon { color: var(--info); }
+.alert-item.success .alert-icon { color: var(--success); }
+
+.alert-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.alert-message {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
