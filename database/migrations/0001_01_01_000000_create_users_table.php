@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'member'])->default('member')->index();
-            $table->boolean('is_active')->default(true);
             $table->id();
             $table->string('name');
             $table->string('email')->unique();

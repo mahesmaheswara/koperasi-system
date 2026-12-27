@@ -1,0 +1,405 @@
+/* ============================================================
+   member.css — Portal Anggota
+   Extends admin design system for member-specific components
+   ============================================================ */
+
+/* ── Page content padding ──────────────────────────────────── */
+.member-page {
+    padding: 20px 24px 40px;
+    max-width: 1400px;
+}
+
+/* ── Logout button in sidebar footer ──────────────────────── */
+.member-logout-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: .775rem;
+    font-weight: 600;
+    color: var(--danger);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition);
+}
+
+.member-logout-btn:hover {
+    background: var(--danger-light);
+    border-color: #fca5a5;
+}
+
+/* ── Member Hero Banner ────────────────────────────────────── */
+.member-hero {
+    background: linear-gradient(135deg, var(--primary-light) 0%, rgba(14,165,233,.08) 100%);
+    border: 1px solid rgba(26,86,219,.12);
+    border-radius: var(--radius-lg);
+    padding: 22px 28px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.member-hero-greeting {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.member-hero-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.member-hero-date {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--surface);
+    padding: 6px 16px;
+    border-radius: 99px;
+    border: 1px solid rgba(26,86,219,.15);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ── Stat Grid (4 columns) ─────────────────────────────────── */
+.member-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+/* ── Stat Card overrides for member ───────────────────────── */
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    padding: 18px 20px;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--primary);
+}
+
+.stat-card.success::before { background: var(--success); }
+.stat-card.warning::before { background: var(--warning); }
+.stat-card.danger::before  { background: var(--danger); }
+.stat-card.info::before    { background: var(--info); }
+.stat-card.primary::before { background: var(--primary); }
+.stat-card.accent::before  { background: var(--accent); }
+
+.stat-card .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.stat-card .value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+
+.stat-card .sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+/* ── Two-column grid ───────────────────────────────────────── */
+.member-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* ── Loan Progress Bar ─────────────────────────────────────── */
+.loan-progress {
+    margin-top: 16px;
+}
+
+.loan-progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.loan-progress-bar {
+    height: 8px;
+    background: var(--border-light);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.loan-progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width .5s ease;
+}
+
+.loan-progress-fill.complete {
+    background: linear-gradient(90deg, var(--success), #34d399);
+}
+
+/* ── Transaction Item ──────────────────────────────────────── */
+.tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-light);
+    transition: background var(--transition);
+}
+
+.tx-item:last-child { border-bottom: none; }
+.tx-item:hover { background: var(--surface-2); }
+
+.tx-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tx-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tx-icon.deposit    { background: var(--success-light); color: var(--success); }
+.tx-icon.withdrawal { background: var(--danger-light);  color: var(--danger);  }
+.tx-icon.adjustment { background: var(--info-light);    color: var(--info);    }
+
+.tx-label  { font-size: 13px; font-weight: 600; color: var(--text-primary); text-transform: capitalize; }
+.tx-date   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.tx-amount {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -.02em;
+}
+
+.tx-amount.deposit    { color: var(--success); }
+.tx-amount.withdrawal { color: var(--danger);  }
+.tx-amount.adjustment { color: var(--info);    }
+
+/* ── Loan Card Meta Grid ───────────────────────────────────── */
+.loan-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.loan-meta-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 4px;
+}
+
+.loan-meta-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ── Empty State ───────────────────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.empty-state-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+}
+
+.empty-state-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.empty-state-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ── Alert ─────────────────────────────────────────────────── */
+.member-alert {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.member-alert svg { flex-shrink: 0; margin-top: 1px; }
+
+.member-alert.warning {
+    background: var(--warning-light);
+    border: 1px solid #fcd34d;
+    color: #92400e;
+}
+
+.member-alert.info {
+    background: var(--info-light);
+    border: 1px solid #93c5fd;
+    color: #1e40af;
+}
+
+.member-alert.success {
+    background: var(--success-light);
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+}
+
+.member-alert.danger {
+    background: var(--danger-light);
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+
+/* ── Angsuran info box ─────────────────────────────────────── */
+.angsuran-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    margin-top: 14px;
+}
+
+.angsuran-box-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.angsuran-box-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.angsuran-box-row:last-child { margin-bottom: 0; }
+
+/* ── Profile page ──────────────────────────────────────────── */
+.member-profile-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.member-profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    border: 2px solid rgba(255,255,255,.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.member-profile-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.member-profile-meta {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,.75);
+    margin-top: 3px;
+}
+
+/* ── Inline alerts (JS-rendered) ──────────────────────────── */
+.js-alert {
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.js-alert.show { display: block; }
+.js-alert.ok   { background: var(--success-light); border: 1px solid #6ee7b7; color: #065f46; }
+.js-alert.err  { background: var(--danger-light);  border: 1px solid #fca5a5; color: #991b1b; }
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+    .member-stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .loan-meta-grid   { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .member-page        { padding: 16px 16px 32px; }
+    .member-stat-grid   { grid-template-columns: 1fr 1fr; }
+    .member-grid-2      { grid-template-columns: 1fr; }
+    .member-hero        { flex-direction: column; align-items: flex-start; }
+    .member-hero-date   { align-self: flex-start; }
+    .loan-meta-grid     { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+    .member-stat-grid { grid-template-columns: 1fr; }
+}

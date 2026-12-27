@@ -1,27 +1,32 @@
 <?php
+// ============================================================
+// File: app/Mail/VerifyEmailMail.php
+// ============================================================
+namespace App\Mail;
 
-namespace App\Http\Controllers\Auth;
+use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use Illuminate\Http\RedirectResponse;
-
-class VerifyEmailController extends Controller
+class VerifyEmailMail extends Mailable
 {
-    /**
-     * Mark the authenticated user's email address as verified.
-     */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
+    use Queueable, SerializesModels;
+
+    public function __construct(
+        public User   $user,
+        public string $token,
+    ) {}
+
+    public function envelope(): Envelope
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
-        }
+        return new Envelope(subject: 'Verifikasi Email — Koperasi Tirta Langgeng');
+    }
 
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
-        }
-
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+    public function content(): Content
+    {
+        return new Content(view: 'emails.verify-email');
     }
 }
