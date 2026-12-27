@@ -1,0 +1,69 @@
+/* Detail anggota 360 derajat — melengkapi anggota.css */
+.profile-badges{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.profile-actions{display:flex;gap:8px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-grid.three{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+.kpi-danger{border-left:3px solid var(--danger,#ef4444)}
+.kpi-ok{border-left:3px solid var(--success,#10b981)}
+.kpi-grid .stat-card-value{font-size:1.1rem;word-break:break-word}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.kpi-grid.three{grid-template-columns:1fr}}
+@media(max-width:520px){.kpi-grid{grid-template-columns:1fr}}
+
+.detail-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.dtab{background:none;border:0;padding:10px 14px;font:600 .82rem inherit;color:var(--text-muted);cursor:pointer;
+      border-bottom:2px solid transparent;white-space:nowrap}
+.dtab:hover{color:var(--text-primary)}
+.dtab.active{color:var(--primary,#6366f1);border-bottom-color:var(--primary,#6366f1)}
+.dtab-n{display:inline-block;margin-left:4px;padding:0 7px;border-radius:99px;background:var(--surface-2,#f1f5f9);font-size:.7rem}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.card-block,.loan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.card-title{font-weight:700;margin-bottom:12px;color:var(--text-primary)}
+.card-title small{font-weight:500;color:var(--text-muted)}
+.empty-box{padding:28px;text-align:center;color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+
+.loan-card{margin-bottom:12px}
+.loan-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
+.loan-title{font-weight:700;display:flex;gap:8px;align-items:center}
+.loan-meta{font-size:.76rem;color:var(--text-muted);margin-top:4px}
+.loan-fig{display:flex;gap:18px;flex-wrap:wrap}
+.loan-fig div{display:flex;flex-direction:column;gap:2px}
+.loan-fig span{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted)}
+.loan-fig b{font-family:'DM Mono',monospace;font-size:.88rem}
+.progress{height:6px;background:var(--surface-2,#e5e7eb);border-radius:99px;margin-top:14px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--success,#10b981);border-radius:99px}
+.progress-cap{font-size:.72rem;color:var(--text-muted);margin-top:6px}
+.loan-body h4{margin:18px 0 8px;font-size:.82rem;color:var(--text-secondary)}
+.loan-more{margin-top:10px;background:none;border:0;color:var(--primary,#6366f1);font-weight:600;font-size:.78rem;cursor:pointer;padding:0}
+
+.data-table.compact th,.data-table.compact td{padding:8px 10px;font-size:.78rem}
+.data-table .num{text-align:right;font-family:'DM Mono',monospace;white-space:nowrap}
+.num.pos{color:var(--success,#059669)}.num.neg{color:var(--danger,#dc2626)}
+.late{color:var(--danger,#dc2626);font-weight:600;margin-left:4px}
+.alloc{max-width:360px}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:99px;background:var(--surface-2,#f1f5f9);font-size:.7rem;white-space:nowrap}
+
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.timeline li:last-child{border-bottom:0}
+.tl-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.dot-blue{background:#3b82f6}.dot-green{background:#10b981}.dot-red{background:#ef4444}.dot-indigo{background:#6366f1}
+.dot-purple{background:#8b5cf6}.dot-amber{background:#f59e0b}.dot-teal{background:#14b8a6}
+.tl-main{flex:1;min-width:0}
+.tl-title{font-weight:600;font-size:.85rem}
+.tl-sub{font-size:.74rem;color:var(--text-muted);margin-top:2px}
+.tl-amt{font-family:'DM Mono',monospace;font-size:.82rem;white-space:nowrap}
+.tl-amt.in{color:var(--success,#059669)}.tl-amt.out{color:var(--danger,#dc2626)}
+
+@media print{.profile-actions,.detail-tabs,.loan-more,.btn{display:none!important}
+  .tab-panel{display:block!important;margin-bottom:16px}.loan-body{display:block!important}}
+
+@media(max-width:640px){
+  .anggota-show-page{padding:14px 12px 32px;min-width:0}
+  .profile-card{flex-wrap:wrap}
+  .profile-actions{width:100%}
+  .loan-fig{gap:12px 18px}
+  .alloc{max-width:none}
+}

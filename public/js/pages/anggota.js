@@ -13,10 +13,12 @@ function formatRp(val) {
     return 'Rp ' + (parseFloat(val) || 0).toLocaleString('id-ID');
 }
 
-function statusBadge(isActive) {
-    return isActive
+function statusBadge(r) {
+    if (r.status === 'pending')  return `<span class="badge badge-warning">Menunggu</span>`;
+    if (r.status === 'rejected') return `<span class="badge badge-danger">Ditolak</span>`;
+    return r.is_active
         ? `<span class="badge badge-success">Aktif</span>`
-        : `<span class="badge badge-danger">Non-aktif</span>`;
+        : `<span class="badge badge-secondary">Non-aktif</span>`;
 }
 
 function creditBadge(status, score) {
@@ -101,7 +103,46 @@ function renderTable(rows, total, current, last, perPage) {
             </td></tr>`;
     } else {
         let no = (current - 1) * perPage + 1;
-        tbody.innerHTML = rows.map(r => `
+        tbody.innerHTML = rows.map(r => {
+            const en = r.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            let actionBtns;
+
+            if (r.status === 'pending') {
+                actionBtns = `
+                    <div class="action-group">
+                        <button class="btn btn-success btn-sm" onclick="approveUser(${r.id},'${en}')" title="Setujui">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            Setujui
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="openReject(${r.id},'${en}')" title="Tolak">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            Tolak
+                        </button>
+                    </div>`;
+            } else {
+                actionBtns = `
+                    <div class="action-group">
+                        <a href="${ROUTES.show(r.id)}" class="btn btn-outline btn-sm" title="Detail">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </a>
+                        <button class="btn btn-outline btn-sm" onclick="anggota.openEdit(${r.id},'${en}','${r.email}',${r.is_active})" title="Edit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="openResetPw(${r.id},'${en}')" title="Reset Password">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </button>
+                        <button class="btn ${r.is_active ? 'btn-warning' : 'btn-success'} btn-sm"
+                                onclick="toggleSuspend(${r.id},'${en}',${r.is_active})"
+                                title="${r.is_active ? 'Suspend' : 'Aktifkan'}">
+                            ${r.is_active
+                                ? `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>`
+                                : `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                            }
+                        </button>
+                    </div>`;
+            }
+
+            return `
             <tr>
                 <td style="color:var(--text-muted)">${no++}</td>
                 <td>
@@ -119,22 +160,11 @@ function renderTable(rows, total, current, last, perPage) {
                     <span style="color:var(--text-muted);font-size:.75rem"> (${r.active_loans} aktif)</span>
                 </td>
                 <td>${creditBadge(r.credit_status, r.credit_score)}</td>
-                <td>${statusBadge(r.is_active)}</td>
+                <td>${statusBadge(r)}</td>
                 <td>${r.created_at}</td>
-                <td>
-                    <div class="action-group">
-                        <a href="${ROUTES.show(r.id)}" class="btn btn-outline btn-sm" title="Detail">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        </a>
-                        <button class="btn btn-outline btn-sm" onclick="anggota.openEdit(${r.id}, '${r.name.replace(/'/g,"\\'")}', '${r.email}', ${r.is_active})" title="Edit">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                        </button>
-                        <button class="btn btn-danger btn-sm" onclick="anggota.destroy(${r.id}, '${r.name.replace(/'/g,"\\'")}', ${r.is_active})" title="${r.is_active ? 'Nonaktifkan' : 'Aktifkan'}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                        </button>
-                    </div>
-                </td>
-            </tr>`).join('');
+                <td>${actionBtns}</td>
+            </tr>`;
+        }).join('');
     }
 
     // Pagination info
@@ -284,8 +314,20 @@ function filter(val) {
     loadTable();
 }
 
+function filterTab(val) {
+    _state.status = val;
+    _state.page   = 1;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    const key   = val === '' ? 'semua' : val;
+    const tabEl = document.getElementById(`tab-${key}`);
+    if (tabEl) tabEl.classList.add('active');
+    loadTable();
+}
+
 function prevPage() { if (_state.page > 1) { _state.page--; loadTable(); } }
 function nextPage() { _state.page++; loadTable(); }
+
+function refresh() { loadTable(); }
 
 /* ── EXPORT CSV ──────────────────────────────────────────────── */
 function exportCsv() {
@@ -293,7 +335,7 @@ function exportCsv() {
 }
 
 /* ── Public API ──────────────────────────────────────────────── */
-window.anggota = { openTambah, closeTambah, store, openEdit, closeEdit, update, destroy, search, filter, prevPage, nextPage, exportCsv };
+window.anggota = { openTambah, closeTambah, store, openEdit, closeEdit, update, destroy, search, filter, filterTab, refresh, prevPage, nextPage, exportCsv };
 
 /* ── Close modal on backdrop click ──────────────────────────── */
 document.addEventListener('click', e => {

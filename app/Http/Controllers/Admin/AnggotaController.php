@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAnggotaRequest;
 use App\Http\Requests\UpdateAnggotaRequest;
+use App\Models\FraudLog;
+use App\Models\Savings;
+use App\Services\Member\MemberProfileService;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnggotaController extends Controller
 {
@@ -26,26 +30,14 @@ class AnggotaController extends Controller
     | SHOW — Halaman detail anggota
     |--------------------------------------------------------------------------
     */
-    public function show(User $anggota)
+    public function show(User $anggota, MemberProfileService $profile)
     {
-        // Eager load semua relasi yang dibutuhkan di halaman detail
-        $anggota->load([
-            'savings',
-            'loans' => fn($q) => $q->orderBy('created_at', 'desc'),
-            'loans.installments',
-            'creditScore',
-        ]);
+        $anggota->load('creditScore');
 
-        // Summary stat untuk stat cards
-        $loanSummary = [
-            'total'     => $anggota->loans->count(),
-            'active'    => $anggota->loans->whereIn('status', ['active', 'overdue'])->count(),
-            'overdue'   => $anggota->loans->where('status', 'overdue')->count(),
-            'completed' => $anggota->loans->where('status', 'completed')->count(),
-            'pending'   => $anggota->loans->where('status', 'pending')->count(),
-        ];
+        $fraud = FraudLog::where('user_id', $anggota->id)->latest()->limit(20)->get();
+        $data  = $profile->build($anggota);
 
-        return view('admin.anggota.show', compact('anggota', 'loanSummary'));
+        return view('admin.anggota.show', compact('anggota', 'data', 'fraud'));
     }
 
     /*
@@ -131,5 +123,56 @@ class AnggotaController extends Controller
         }
 
         return back()->with('success', 'Anggota berhasil dinonaktifkan.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | EXPORT CSV
+    |--------------------------------------------------------------------------
+    */
+    public function export(Request $request): StreamedResponse
+    {
+        $status = $request->get('status', 'all');
+
+        $query = User::where('role', 'member')->with('savings');
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+        $users = $query->orderBy('name')->get();
+
+        $filename = 'anggota_' . $status . '_' . now()->format('Ymd') . '.csv';
+
+        return response()->streamDownload(function () use ($users) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM untuk Excel
+
+            fputcsv($handle, [
+                'No', 'Nama', 'Email', 'No HP', 'Status Akun',
+                'Email Verified', 'Bergabung',
+                'Saldo Pokok', 'Saldo Wajib', 'Saldo Sukarela', 'Total Simpanan',
+            ]);
+
+            $no = 1;
+            foreach ($users as $user) {
+                $balances = Savings::getBalanceByType($user->id);
+                fputcsv($handle, [
+                    $no++,
+                    $user->name,
+                    $user->email,
+                    $user->no_hp ?? '-',
+                    $user->status,
+                    $user->email_verified_at ? 'Ya' : 'Tidak',
+                    $user->created_at->format('d/m/Y'),
+                    $balances['pokok'],
+                    $balances['wajib'],
+                    $balances['sukarela'],
+                    $balances['total'],
+                ]);
+            }
+            fclose($handle);
+        }, $filename, [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 }

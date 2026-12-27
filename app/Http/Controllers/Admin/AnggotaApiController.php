@@ -35,7 +35,10 @@ class AnggotaApiController extends Controller
             }
 
             if ($status = $request->get('status')) {
-                $query->where('is_active', $status === 'aktif');
+                $statusMap = ['aktif' => 'active', 'pending' => 'pending', 'ditolak' => 'rejected'];
+                if (isset($statusMap[$status])) {
+                    $query->where('status', $statusMap[$status]);
+                }
             }
 
             $perPage = $request->get('per_page', 10);
@@ -49,6 +52,7 @@ class AnggotaApiController extends Controller
                     'id'            => $u->id,
                     'name'          => $u->name,
                     'email'         => $u->email,
+                    'status'        => $u->status ?? 'active',
                     'is_active'     => (bool) $u->is_active,
                     'saldo'         => (float) $totalSaldo,
                     'loans_count'   => $u->loans_count,
