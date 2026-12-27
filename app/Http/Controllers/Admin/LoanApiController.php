@@ -80,13 +80,13 @@ class LoanApiController extends Controller
                     'id'               => $inst->id,
                     'no'               => $inst->installment_number,
                     'due_date'         => $inst->due_date?->format('d M Y'),
-                    'principal_amount' => (float) $inst->principal_amount,
-                    'interest_amount'  => (float) $inst->interest_amount,
-                    'total_amount'     => (float) $inst->total_amount,
-                    'paid_principal'   => (float) $inst->paid_principal,
+                    'principal_amount' => (int) $inst->principal_amount,
+                    'interest_amount'  => (int) $inst->interest_amount,
+                    'total_amount'     => (int) $inst->total_amount,
+                    'paid_principal'   => (int) $inst->paid_principal,
                     'paid_interest'    => (float) $inst->paid_interest,
-                    'penalty_amount'   => (float) $inst->penalty_amount,
-                    'remaining'        => (float) $inst->getRemainingTotal(),
+                    'penalty_amount'   => (int) $inst->penalty_amount,
+                    'remaining'        => $inst->getRemainingTotal(),
                     'status'           => $inst->status,
                     'paid_at'          => $inst->paid_at?->format('d M Y') ?? null,
                 ]);
@@ -112,7 +112,7 @@ class LoanApiController extends Controller
 
             $items = $payments->map(fn($p) => [
                 'id'           => $p->id,
-                'amount'       => (float) $p->amount,
+                'amount'       => (int) $p->amount,
                 'payment_type' => $p->payment_type,
                 'payment_date' => $p->payment_date instanceof \Carbon\Carbon
                     ? $p->payment_date->format('d M Y')

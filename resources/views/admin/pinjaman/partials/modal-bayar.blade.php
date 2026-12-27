@@ -28,7 +28,7 @@
             <div class="form-group" style="margin-top:14px;">
                 <label class="form-label">Nominal Pembayaran <span>*</span></label>
                 <input type="number" class="form-control" id="bayarAmount"
-                       placeholder="Masukkan nominal..." min="1"
+                       placeholder="Masukkan nominal..." min="1" step="1"
                        oninput="showPinjaman.previewBayar(this.value)">
                 <div class="form-hint" id="bayarHint">
                     Bisa bayar lebih dari 1 angsuran sekaligus — sisa akan dialokasikan ke angsuran berikutnya.
@@ -47,6 +47,7 @@
                     <option value="cash">Tunai</option>
                     <option value="transfer">Transfer Bank</option>
                     <option value="debit">Debit</option>
+                    <option value="potong_gaji">Potong Gaji</option>
                 </select>
             </div>
 
@@ -95,7 +96,9 @@
                 <div class="payment-summary">
                     <div class="payment-summary-row"><span>Sisa Pokok</span><span class="rp-value" id="lunasPokok">—</span></div>
                     <div class="payment-summary-row"><span>Sisa Bunga</span><span class="rp-value" id="lunasBunga">—</span></div>
+                    <div class="payment-summary-row" id="lunasDiskonRow" style="display:none;"><span>Diskon Jasa (pelunasan dipercepat)</span><span class="rp-value" id="lunasDiskon" style="color:var(--success);">—</span></div>
                     <div class="payment-summary-row" id="lunasPenaltyRow" style="display:none;"><span>Total Denda</span><span class="rp-value" id="lunasPenalty" style="color:var(--danger);">—</span></div>
+                    <div class="payment-summary-row" id="lunasRoundingRow" style="display:none;"><span>Pembulatan</span><span class="rp-value" id="lunasRounding">—</span></div>
                     <div class="payment-summary-row total">
                         <span>Total yang Harus Dibayar</span>
                         <span class="rp-value" id="lunasTotal" style="font-size:1.1rem;color:var(--primary);">—</span>

@@ -21,6 +21,7 @@ class Loan extends Model
     const STATUS_OVERDUE   = 'overdue';
     const STATUS_COMPLETED = 'completed';
     const STATUS_DEFAULTED = 'defaulted';
+    const STATUS_REJECTED  = 'rejected';
 
     /*
     |--------------------------------------------------------------------------
@@ -37,9 +38,12 @@ class Loan extends Model
         'total_payable',
         'remaining_principal',
         'remaining_interest',
+        'rounding_adjustment',
+        'settlement_discount',
         'status',
         'approved_by',
         'approved_at',
+        'completed_at',
     ];
 
     /*
@@ -49,12 +53,15 @@ class Loan extends Model
     */
 
     protected $casts = [
-        'principal'            => 'decimal:2',
-        'total_interest'       => 'decimal:2',
-        'total_payable'        => 'decimal:2',
-        'remaining_principal'  => 'decimal:2',
-        'remaining_interest'   => 'decimal:2',
+        'principal'            => 'integer',
+        'total_interest'       => 'integer',
+        'total_payable'        => 'integer',
+        'remaining_principal'  => 'integer',
+        'remaining_interest'   => 'integer',
+        'rounding_adjustment'  => 'integer',
+        'settlement_discount'  => 'integer',
         'approved_at'          => 'datetime',
+        'completed_at'         => 'datetime',
     ];
 
     /*
@@ -132,98 +139,36 @@ class Loan extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | FINANCIAL CALCULATION
+    | FINANCIAL (integer Rupiah)
     |--------------------------------------------------------------------------
     */
 
     /**
-     * Recalculate remaining principal & interest from installments.
-     * This will update snapshot columns.
+     * Hitung ulang snapshot sisa pokok & jasa dari angsuran.
      */
     public function recalculateRemaining(): void
     {
-        $remainingPrincipal = $this->installments()
-            ->sum(DB::raw('principal_amount - paid_principal'));
+        $this->remaining_principal = max((int) $this->installments()
+            ->sum(DB::raw('principal_amount - paid_principal')), 0);
 
-        $remainingInterest = $this->installments()
-            ->sum(DB::raw('interest_amount - paid_interest'));
-
-        $this->remaining_principal = round(max($remainingPrincipal, 0), 2);
-        $this->remaining_interest  = round(max($remainingInterest, 0), 2);
+        $this->remaining_interest = max((int) $this->installments()
+            ->sum(DB::raw('interest_amount - paid_interest')), 0);
 
         $this->save();
     }
 
-    /**
-     * Get remaining principal dynamically (without snapshot).
-     */
-    public function getRemainingPrincipal(): float
+    public function getRemainingPrincipal(): int
     {
-        return round(
-            $this->installments()
-                ->sum(DB::raw('principal_amount - paid_principal')),
-            2
-        );
+        return (int) $this->installments()->sum(DB::raw('principal_amount - paid_principal'));
     }
 
-    /**
-     * Get remaining interest dynamically (without snapshot).
-     */
-    public function getRemainingInterest(): float
+    public function getRemainingInterest(): int
     {
-        return round(
-            $this->installments()
-                ->sum(DB::raw('interest_amount - paid_interest')),
-            2
-        );
+        return (int) $this->installments()->sum(DB::raw('interest_amount - paid_interest'));
     }
 
-    /**
-     * Total remaining payable.
-     */
-    public function getRemainingTotal(): float
+    public function getRemainingTotal(): int
     {
-        return round(
-            $this->remaining_principal + $this->remaining_interest,
-            2
-        );
+        return (int) $this->remaining_principal + (int) $this->remaining_interest;
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | STATUS REFRESH LOGIC
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Refresh loan status based on installment condition.
-     */
-    public function refreshStatus(): void
-    {
-        // 1️⃣ If any installment overdue → loan overdue
-        $hasOverdue = $this->installments()
-            ->where('status', LoanInstallment::STATUS_OVERDUE)
-            ->exists();
-
-        if ($hasOverdue) {
-            $this->update(['status' => self::STATUS_OVERDUE]);
-            return;
-        }
-
-        // 2️⃣ If all paid & no remaining principal → completed
-        $hasUnpaid = $this->installments()
-            ->whereIn('status', [
-                LoanInstallment::STATUS_UNPAID,
-                LoanInstallment::STATUS_PARTIAL
-            ])
-            ->exists();
-
-        if (!$hasUnpaid && $this->remaining_principal <= 0) {
-            $this->update(['status' => self::STATUS_COMPLETED]);
-            return;
-        }
-
-        // 3️⃣ Default active
-        $this->update(['status' => self::STATUS_ACTIVE]);
-    }
-}   
+}

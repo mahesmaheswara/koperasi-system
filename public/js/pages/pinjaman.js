@@ -113,21 +113,39 @@ async function openBuat() {
 
 function closeBuat() { document.getElementById('modalBuat').classList.remove('open'); }
 
+let _simTimer = null;
+let _simSeq   = 0;
+
 function updateSimulasi() {
-    const principal = parseFloat(document.getElementById('buatPrincipal').value) || 0;
+    clearTimeout(_simTimer);
+    _simTimer = setTimeout(runSimulasi, 250);
+}
+
+// Hitungan dilakukan di server (LoanScheduleCalculator) agar identik dengan jadwal yang dikunci saat approve.
+async function runSimulasi() {
+    const principal = parseInt(document.getElementById('buatPrincipal').value, 10) || 0;
     const rate      = parseFloat(document.getElementById('buatRate').value) || 0;
-    const tenor     = parseInt(document.getElementById('buatTenor').value) || 0;
+    const tenor     = parseInt(document.getElementById('buatTenor').value, 10) || 0;
+    const box       = document.getElementById('simulasiBox');
 
-    if (!principal || !tenor) { document.getElementById('simulasiBox').style.display = 'none'; return; }
+    if (!principal || !tenor) { box.style.display = 'none'; return; }
 
-    const totalBunga   = (principal * rate / 100) * tenor;
-    const totalBayar   = principal + totalBunga;
-    const angsuranPerBulan = totalBayar / tenor;
+    const seq = ++_simSeq;
+    try {
+        const qs  = new URLSearchParams({ principal, interest_rate: rate, tenor_months: tenor });
+        const res = await apiFetch(`${PINJAMAN_ROUTES.simulate}?${qs}`);
+        if (seq !== _simSeq) return;               // abaikan respons usang
+        if (!res.success) { box.style.display = 'none'; return; }
 
-    document.getElementById('simulasiBox').style.display = 'block';
-    document.getElementById('simBunga').textContent    = formatRp(totalBunga);
-    document.getElementById('simAngsuran').textContent = formatRp(angsuranPerBulan);
-    document.getElementById('simTotal').textContent    = formatRp(totalBayar);
+        const d = res.data;
+        box.style.display = 'block';
+        document.getElementById('simBunga').textContent = formatRp(d.total_interest);
+        document.getElementById('simTotal').textContent = formatRp(d.total_payable);
+        document.getElementById('simAngsuran').textContent =
+            (d.tenor_months > 1 && d.first_installment !== d.regular_installment)
+                ? `${formatRp(d.first_installment)} (bln 1) · ${formatRp(d.regular_installment)} (bln 2–${d.tenor_months})`
+                : formatRp(d.first_installment);
+    } catch (e) { console.error(e); }
 }
 
 async function store() {

@@ -29,9 +29,10 @@ class StoreLoanRequest extends FormRequest
 
             'principal' => [
                 'required',
-                'numeric',
+                'integer',
                 'min:100000', // minimal pinjaman 100rb (ubah sesuai kebijakan)
-                'max:100000000' // limit biar gak absurd
+                'max:100000000', // limit biar gak absurd
+                'multiple_of:' . max((int) config('koperasi.loan.rounding_unit', 1000), 1),
             ],
 
             'interest_rate' => [
@@ -60,7 +61,8 @@ class StoreLoanRequest extends FormRequest
             'user_id.exists'   => 'Member tidak ditemukan.',
 
             'principal.required' => 'Nominal pinjaman wajib diisi.',
-            'principal.numeric'  => 'Nominal harus berupa angka.',
+            'principal.integer'  => 'Nominal harus berupa bilangan bulat (tanpa desimal).',
+            'principal.multiple_of' => 'Nominal harus kelipatan Rp ' . number_format((int) config('koperasi.loan.rounding_unit', 1000), 0, ',', '.') . '.',
             'principal.min'      => 'Minimal pinjaman 100.000.',
             'principal.max'      => 'Nominal melebihi batas maksimal.',
 
@@ -83,8 +85,9 @@ class StoreLoanRequest extends FormRequest
     {
         $data = $this->validated();
 
-        $data['principal'] = round($data['principal'], 2);
-        $data['interest_rate'] = round($data['interest_rate'], 2);
+        $data['principal']     = (int) $data['principal'];
+        $data['tenor_months']  = (int) $data['tenor_months'];
+        $data['interest_rate'] = round((float) $data['interest_rate'], 2);
 
         return $data;
     }

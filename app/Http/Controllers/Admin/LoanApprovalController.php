@@ -15,9 +15,9 @@ class LoanApprovalController extends Controller
     | APPROVE
     |--------------------------------------------------------------------------
     */
-    public function approve(Request $request, Loan $loan): JsonResponse
+    public function approve(Request $request, Loan $pinjaman): JsonResponse
     {
-        if (!$loan->isPending()) {
+        if (!$pinjaman->isPending()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pinjaman tidak dalam status pending.',
@@ -25,7 +25,7 @@ class LoanApprovalController extends Controller
         }
 
         try {
-            $approved = LoanService::approveLoan($loan->id, auth()->id());
+            $approved = LoanService::approveLoan($pinjaman->id, auth()->id());
 
             return response()->json([
                 'success' => true,
@@ -50,9 +50,9 @@ class LoanApprovalController extends Controller
     | REJECT
     |--------------------------------------------------------------------------
     */
-    public function reject(Request $request, Loan $loan): JsonResponse
+    public function reject(Request $request, Loan $pinjaman): JsonResponse
     {
-        if (!$loan->isPending()) {
+        if (!$pinjaman->isPending()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pinjaman tidak dalam status pending.',
@@ -60,12 +60,12 @@ class LoanApprovalController extends Controller
         }
 
         try {
-            $loan->update(['status' => 'rejected']);
+            $pinjaman->update(['status' => 'rejected']);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Pinjaman berhasil ditolak.',
-                'data'    => ['id' => $loan->id, 'status' => 'rejected'],
+                'data'    => ['id' => $pinjaman->id, 'status' => 'rejected'],
             ]);
 
         } catch (\Throwable $e) {

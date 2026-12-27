@@ -39,8 +39,8 @@
             <div class="approval-bar-text">Pinjaman ini menunggu persetujuan admin</div>
             <div class="approval-bar-sub">Setelah disetujui, jadwal angsuran akan dibuat otomatis</div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="showPinjaman.approve({{ $pinjaman->id }})">Setujui</button>
-        <button class="btn btn-danger btn-sm" onclick="showPinjaman.reject({{ $pinjaman->id }})">Tolak</button>
+        <button class="btn btn-primary btn-sm" onclick="approveReject('approve')">Setujui</button>
+        <button class="btn btn-danger btn-sm" onclick="approveReject('reject')">Tolak</button>
     </div>
     @endif
 

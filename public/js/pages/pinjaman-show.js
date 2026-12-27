@@ -1,7 +1,7 @@
 'use strict';
 
 function getCsrf() { return document.querySelector('meta[name="csrf-token"]')?.content || ''; }
-function formatRp(v) { return 'Rp ' + (parseFloat(v) || 0).toLocaleString('id-ID'); }
+function formatRp(v) { return 'Rp ' + (parseInt(v, 10) || 0).toLocaleString('id-ID'); }
 
 async function apiFetch(url, opts = {}) {
     const res = await fetch(url, {
@@ -162,7 +162,7 @@ const showPinjaman = {
     },
 
     previewBayar(val) {
-        const amount = parseFloat(val) || 0;
+        const amount = parseInt(val, 10) || 0;
         if (!amount) { document.getElementById('bayarPreviewBox').style.display = 'none'; return; }
 
         const d = window.LOAN_DATA || {};
@@ -179,11 +179,11 @@ const showPinjaman = {
         const preview = document.getElementById('bayarPreviewBox');
         const text    = document.getElementById('bayarPreviewText');
         preview.style.display = 'block';
-        text.textContent = `Nominal ini akan dialokasikan ke angsuran secara berurutan. Sisa lebih akan mengurangi angsuran berikutnya.`;
+        text.textContent = `Nominal dialokasikan ke angsuran tertua lebih dulu: jasa dulu, lalu pokok.`;
     },
 
     async storeBayar() {
-        const amount = parseFloat(document.getElementById('bayarAmount')?.value) || 0;
+        const amount = parseInt(document.getElementById('bayarAmount')?.value, 10) || 0;
         const method = document.getElementById('bayarMethod')?.value || 'cash';
         const err    = document.getElementById('err-bayar-amount');
         err.textContent = '';
@@ -246,6 +246,15 @@ const showPinjaman = {
             setEl('lunasBunga',  formatRp(d.remaining_interest));
             setEl('lunasTotal',  formatRp(d.grand_total));
             setEl('lunasCount',  d.unpaid_count);
+            window._lunasExpected = d.grand_total;   // dikirim balik saat konfirmasi
+
+            const diskonRow = document.getElementById('lunasDiskonRow');
+            if (d.discount > 0) { diskonRow.style.display = ''; setEl('lunasDiskon', '− ' + formatRp(d.discount)); }
+            else { diskonRow.style.display = 'none'; }
+
+            const roundRow = document.getElementById('lunasRoundingRow');
+            if (d.rounding > 0) { roundRow.style.display = ''; setEl('lunasRounding', '+ ' + formatRp(d.rounding)); }
+            else { roundRow.style.display = 'none'; }
 
             const penaltyRow = document.getElementById('lunasPenaltyRow');
             if (d.total_penalty > 0) {
@@ -299,7 +308,7 @@ const showPinjaman = {
         txt.textContent = 'Memproses...';
 
         try {
-            const res = await apiFetch(SHOW_ROUTES.settle, { method: 'POST', body: JSON.stringify({}) });
+            const res = await apiFetch(SHOW_ROUTES.settle, { method: 'POST', body: JSON.stringify({ expected_total: window._lunasExpected ?? null }) });
 
             if (res.success) {
                 this.closeLunaskan();
@@ -316,15 +325,75 @@ const showPinjaman = {
 
 /* ── Approve / Reject ────────────────────────────────────────── */
 async function approveReject(action) {
-    const url    = action === 'approve' ? SHOW_ROUTES.approve : SHOW_ROUTES.reject;
-    const label  = action === 'approve' ? 'menyetujui' : 'menolak';
+    const isApprove = action === 'approve';
+    const label     = isApprove ? 'menyetujui' : 'menolak';
+
     if (!confirm(`Yakin ingin ${label} pinjaman ini?`)) return;
+
+    // Disable buttons sementara
+    document.querySelectorAll('.approval-bar button').forEach(b => {
+        b.disabled = true;
+        b.textContent = 'Memproses...';
+    });
+
+    const url = isApprove ? SHOW_ROUTES.approve : SHOW_ROUTES.reject;
 
     try {
         const res = await apiFetch(url, { method: 'POST', body: JSON.stringify({}) });
-        if (res.success) location.reload();
-        else alert(res.message || 'Gagal.');
-    } catch (e) { alert('Terjadi kesalahan.'); }
+
+        if (res.success) {
+            if (isApprove) {
+                // Tampilkan popup "Pinjaman Cair"
+                _showPinjamanCairPopup(res.data);
+            } else {
+                _showToast('Pinjaman berhasil ditolak.');
+                setTimeout(() => location.reload(), 1000);
+            }
+        } else {
+            alert(res.message || 'Gagal.');
+            document.querySelectorAll('.approval-bar button').forEach(b => b.disabled = false);
+        }
+    } catch (e) {
+        alert('Terjadi kesalahan koneksi.');
+        document.querySelectorAll('.approval-bar button').forEach(b => b.disabled = false);
+    }
+}
+
+function _showPinjamanCairPopup(data) {
+    // Buat modal popup pinjaman cair
+    const existing = document.getElementById('modalPinjamanCair');
+    if (existing) existing.remove();
+
+    const approvedAt = data?.approved_at || new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'});
+
+    const modal = document.createElement('div');
+    modal.id = 'modalPinjamanCair';
+    modal.className = 'modal-backdrop open';
+    modal.style.zIndex = '9999';
+    modal.innerHTML = `
+        <div class="modal" style="max-width:420px;text-align:center;">
+            <div class="modal-body" style="padding:32px 24px;">
+                <div style="width:64px;height:64px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-bottom:8px;">Pinjaman Berhasil Disetujui!</div>
+                <div style="font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">
+                    Jadwal angsuran telah dibuat otomatis.<br>
+                    Pinjaman siap dicairkan kepada anggota.<br>
+                    <span style="font-size:.78rem;color:var(--text-muted);">Disetujui: ${approvedAt}</span>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;">
+                    <button class="btn btn-outline" onclick="location.reload()" style="min-width:120px;">
+                        Lihat Detail
+                    </button>
+                    <button class="btn btn-primary" onclick="this.closest('#modalPinjamanCair').remove(); location.reload();" style="min-width:120px;">
+                        OK, Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>`;
+
+    document.body.appendChild(modal);
 }
 
 /* ── Helpers ─────────────────────────────────────────────────── */

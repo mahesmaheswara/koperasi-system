@@ -18,8 +18,8 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div class="form-group">
                     <label class="form-label">Pokok Pinjaman <span>*</span></label>
-                    <input type="number" class="form-control" id="buatPrincipal" placeholder="Contoh: 5000000" min="100000">
-                    <div class="form-hint">Min. Rp 100.000</div>
+                    <input type="number" class="form-control" id="buatPrincipal" placeholder="Contoh: 5000000" min="100000" step="1000">
+                    <div class="form-hint">Min. Rp 100.000 · kelipatan Rp 1.000</div>
                     <div class="form-error" id="err-buat-principal"></div>
                 </div>
                 <div class="form-group">
@@ -38,7 +38,7 @@
             <div class="payment-summary" id="simulasiBox" style="display:none;">
                 <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Simulasi</div>
                 <div class="payment-summary-row"><span>Total Bunga</span><span id="simBunga" class="rp-value">—</span></div>
-                <div class="payment-summary-row"><span>Angsuran/Bulan</span><span id="simAngsuran" class="rp-value">—</span></div>
+                <div class="payment-summary-row"><span>Angsuran</span><span id="simAngsuran" class="rp-value">—</span></div>
                 <div class="payment-summary-row total"><span>Total Bayar</span><span id="simTotal" class="rp-value">—</span></div>
             </div>
         </div>
