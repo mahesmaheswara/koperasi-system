@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Dashboard\CommandCenterService;
 use App\Services\DashboardService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,9 +25,9 @@ class DashboardController extends Controller
     | Di sini hanya pass data ringan yang dibutuhkan saat pertama kali render.
     */
 
-    public function index(Request $request)
+    public function index(Request $request, CommandCenterService $commandCenter)
     {
-        $year = $request->get('year', Carbon::now()->year);
+        $year = (int) $request->get('year', Carbon::now()->year);
 
         // Data ringan untuk initial render (tidak perlu AJAX)
         $data = [
@@ -34,6 +35,7 @@ class DashboardController extends Controller
             'active_year'  => $year,
             'current_year' => Carbon::now()->year,
             'years'        => $this->getAvailableYears(),
+            'cc'           => $commandCenter->build($year),
         ];
 
         return view('admin.dashboard.index', $data);

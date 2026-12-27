@@ -28,7 +28,19 @@ async function loadSummary(){
         setCard('card-total_simpanan', formatRp(data.total_simpanan));
         setCard('card-total_pinjaman', formatRp(data.total_pinjaman));
         setCard('card-total_anggota',  data.total_anggota+' anggota');
-        setCard('card-bagi_hasil_bulan_ini', data.bagi_hasil_bulan_ini>0 ? formatRp(data.bagi_hasil_bulan_ini) : (data.bagi_hasil_pending?'Pending':'Belum diset'));
+        // Bagi Hasil — tampilkan nilai + label bulan yang tepat
+        const bagiHasil = data.bagi_hasil_bulan_ini;
+        const bagiHasilLabel = data.bagi_hasil_label || '';
+        const currentMonthLabel = new Date().toLocaleDateString('id-ID', {month:'short', year:'numeric'});
+        const isCurrentMonth = bagiHasilLabel === currentMonthLabel;
+        if (bagiHasil > 0) {
+            const suffix = !isCurrentMonth && bagiHasilLabel ? ` (${bagiHasilLabel})` : '';
+            setCard('card-bagi_hasil_bulan_ini', formatRp(bagiHasil) + suffix);
+        } else if (data.bagi_hasil_pending) {
+            setCard('card-bagi_hasil_bulan_ini', 'Pending');
+        } else {
+            setCard('card-bagi_hasil_bulan_ini', 'Belum ada');
+        }
         const nplEl=document.getElementById('card-npl_ratio');
         if(nplEl){ nplEl.textContent=data.npl_ratio+'%'; removeSkeleton(nplEl); nplEl.style.color=data.npl_ratio>5?'var(--danger)':data.npl_ratio>2?'var(--warning)':'var(--success)'; }
         const ovEl=document.getElementById('card-total_overdue');

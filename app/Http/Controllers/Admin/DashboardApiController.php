@@ -46,13 +46,30 @@ class DashboardApiController extends Controller
             $aktifAnggota   = User::where('role', 'member')->where('is_active', true)->count();
             $nonaktifAnggota = $totalAnggota - $aktifAnggota;
 
-            // 4. Bagi Hasil Bulan Ini
+            // 4. Bagi Hasil — tampilkan bulan ini, atau bulan terakhir yang ada distribusi
             $currentMonth = Carbon::now()->startOfMonth()->toDateString();
+
+            // Cek apakah bulan ini sudah ada distribusi
             $bajgiHasilBulanIni = (float) SavingProfit::where('period_start', $currentMonth)
                 ->where('status', 'distributed')
                 ->sum('profit_amount');
+
             $bajgiHasilPending = SavingProfit::where('period_start', $currentMonth)
                 ->where('status', 'pending')->count() > 0;
+
+            // Fallback: jika bulan ini belum ada, ambil bulan terakhir yang sudah didistribusi
+            $bajgiHasilLabel = Carbon::now()->format('M Y');
+            if ($bajgiHasilBulanIni <= 0 && !$bajgiHasilPending) {
+                $lastProfit = SavingProfit::where('status', 'distributed')
+                    ->orderBy('period_start', 'desc')
+                    ->first();
+                if ($lastProfit) {
+                    $bajgiHasilBulanIni = (float) SavingProfit::where('period_start', $lastProfit->period_start)
+                        ->where('status', 'distributed')
+                        ->sum('profit_amount');
+                    $bajgiHasilLabel = Carbon::parse($lastProfit->period_start)->format('M Y');
+                }
+            }
 
             // 5. NPL Ratio
             $nplRatio = $this->dashboardService->calculateRealtimeNpl();
@@ -73,6 +90,7 @@ class DashboardApiController extends Controller
                     'aktif_anggota'       => $aktifAnggota,
                     'nonaktif_anggota'    => $nonaktifAnggota,
                     'bagi_hasil_bulan_ini'=> $bajgiHasilBulanIni,
+                    'bagi_hasil_label'    => $bajgiHasilLabel,
                     'bagi_hasil_pending'  => $bajgiHasilPending,
                     'npl_ratio'           => $nplRatio,
                     'total_overdue'       => $totalOverdue,
@@ -111,12 +129,27 @@ class DashboardApiController extends Controller
                     break;
 
                 case 'total_pinjaman':
-                    // Outstanding pinjaman per bulan (snapshot saldo sisa)
+                    // Auto-fallback: jika tahun dipilih tidak ada data, cari tahun yang ada data
                     $rows = Loan::selectRaw('MONTH(approved_at) as m, SUM(principal) as total')
-                        ->whereYear('approved_at',$year)->whereNotNull('approved_at')
-                        ->groupBy('m')->pluck('total','m');
+                        ->whereYear('approved_at', $year)->whereNotNull('approved_at')
+                        ->groupBy('m')->pluck('total', 'm');
+
+                    // Kalau kosong, cari tahun paling baru yang ada data
+                    if ($rows->isEmpty()) {
+                        $latestYear = Loan::whereNotNull('approved_at')
+                            ->selectRaw('YEAR(approved_at) as y')
+                            ->groupBy('y')
+                            ->orderBy('y', 'desc')
+                            ->value('y');
+                        if ($latestYear) {
+                            $year = $latestYear;
+                            $rows = Loan::selectRaw('MONTH(approved_at) as m, SUM(principal) as total')
+                                ->whereYear('approved_at', $year)->whereNotNull('approved_at')
+                                ->groupBy('m')->pluck('total', 'm');
+                        }
+                    }
                     foreach ($rows as $m=>$v) $data[$m-1]=(float)$v;
-                    $label='Pinjaman Dicairkan'; $color='#1a56db';
+                    $label='Pinjaman Dicairkan (' . $year . ')'; $color='#1a56db';
                     break;
 
                 case 'total_anggota':
@@ -202,6 +235,17 @@ class DashboardApiController extends Controller
     {
         $year = $request->get('year', Carbon::now()->year);
         try {
+            // Auto-fallback: jika tidak ada pinjaman di tahun ini, pakai tahun terakhir yang ada data
+            $hasLoans = Loan::whereNotNull('approved_at')->whereYear('approved_at', $year)->exists();
+            if (!$hasLoans) {
+                $latestYear = Loan::whereNotNull('approved_at')
+                    ->selectRaw('YEAR(approved_at) as y')
+                    ->groupBy('y')
+                    ->orderBy('y', 'desc')
+                    ->value('y');
+                if ($latestYear) $year = $latestYear;
+            }
+
             $monthlySavings = SavingTransaction::selectRaw('MONTH(created_at) as month, SUM(amount) as total')
                 ->where('type','deposit')->whereYear('created_at',$year)
                 ->groupBy('month')->pluck('total','month');

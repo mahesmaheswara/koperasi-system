@@ -6,10 +6,18 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/pages/dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages/command-center.css') }}">
 @endpush
 
 @section('content')
 <div class="dashboard-page">
+
+    {{-- ── 0. PUSAT KENDALI ──────────────────────────────────── --}}
+    <div id="commandCenter">
+        @include('admin.dashboard.sections.command-center', ['cc' => $cc, 'active_year' => $active_year])
+    </div>
+
+    <div class="cc-divider"><span>Analitik detail</span></div>
 
     {{-- ── 1. SUMMARY CARDS ──────────────────────────────────── --}}
     @include('admin.dashboard.sections.summary-cards')
@@ -39,4 +47,5 @@
 
 @push('scripts')
 <script src="{{ asset('js/pages/dashboard.js') }}"></script>
+<script src="{{ asset('js/pages/command-center.js') }}"></script>
 @endpush
