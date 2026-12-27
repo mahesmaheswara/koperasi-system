@@ -207,7 +207,7 @@ const SHOW_ROUTES = {
     payments:       '/admin/pinjaman/api/{{ $pinjaman->id }}/payments',
     redirect:       '/admin/pinjaman/{{ $pinjaman->id }}',
 };
-const LOAN_DATA = {
+window.LOAN_DATA = {
     remainingPrincipal: {{ $pinjaman->remaining_principal }},
     remainingInterest:  {{ $pinjaman->remaining_interest }},
     remainingTotal:     {{ $pinjaman->remaining_principal + $pinjaman->remaining_interest }},

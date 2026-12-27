@@ -52,7 +52,7 @@
             <div class="card-header"><span class="card-title">Tahun Buku</span></div>
             <div class="card-body">
                 <table class="pb-table">
-                    @forelse($years as $y)
+                    @forelse($fiscalYears as $y)
                         <tr><td>{{ $y->year }}</td>
                             <td class="num"><span class="badge {{ $y->isClosed() ? 'badge-secondary' : 'badge-success' }}">{{ $y->isClosed() ? 'Ditutup ' . $y->closed_at?->format('d M Y') : 'Terbuka' }}</span></td></tr>
                     @empty

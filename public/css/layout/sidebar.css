@@ -235,10 +235,6 @@
     transform: translateX(0);
   }
 
-  .sidebar-overlay {
-    display: block;
-  }
-
   .main-content {
     margin-left: 0;
   }

@@ -23,6 +23,9 @@
     <link rel="stylesheet" href="{{ asset('css/components/tables.css') }}">
     <link rel="stylesheet" href="{{ asset('css/components/charts.css') }}">
 
+    {{-- CSS: elemen bersama (page-header, tombol, tabel, modal, form) --}}
+    <link rel="stylesheet" href="{{ asset('css/pages/anggota.css') }}">
+
     {{-- CSS: Per-page (di-push dari masing-masing view) --}}
     @stack('styles')
 </head>

@@ -403,3 +403,6 @@
 @media (max-width: 480px) {
     .member-stat-grid { grid-template-columns: 1fr; }
 }
+
+/* Avatar di sidebar dan navbar portal anggota */
+.sb-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }

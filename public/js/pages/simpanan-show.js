@@ -98,8 +98,9 @@ const showSimpanan = {
     openDeposit() {
         // Gunakan saldo dari ANGGOTA_BALANCES yang di-pass dari blade
         if (typeof ANGGOTA_BALANCES !== 'undefined') {
-            window._activeBalances = ANGGOTA_BALANCES;
-            window._activeUserId   = null; // URL sudah ada di SHOW_SIMPANAN_ROUTES
+            // Keduanya dideklarasikan dengan let di simpanan.js, jadi bukan properti window.
+            _activeBalances = ANGGOTA_BALANCES;
+            _activeUserId   = null; // URL sudah ada di SHOW_SIMPANAN_ROUTES
             updateBalanceInfo();
         }
         document.getElementById('depositAmount').value = '';

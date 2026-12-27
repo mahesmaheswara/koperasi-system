@@ -147,15 +147,15 @@ const showPinjaman = {
 
     async _loadNextInstallment() {
         try {
-            const res = await apiFetch(`${SHOW_ROUTES.installments}?status=unpaid,partial,overdue&per_page=1&page=1`);
-            if (!res.success || !res.data?.length) {
+            const res = await apiFetch(`${SHOW_ROUTES.installments}`);
+            const next = res.success ? res.data?.find(i => i.status !== 'paid') : null;
+            if (!next) {
                 setEl('nextInstNo', '—');
                 setEl('nextInstDue', '—');
                 setEl('nextInstRemaining', '—');
                 return;
             }
-            const next = res.data[0];
-            setEl('nextInstNo',        `Ke-${next.installment_number}`);
+            setEl('nextInstNo',        `Ke-${next.no}`);
             setEl('nextInstDue',       next.due_date || '—');
             setEl('nextInstRemaining', formatRp(next.remaining || next.total_amount));
         } catch (e) { /* silent */ }
@@ -218,10 +218,8 @@ const showPinjaman = {
                 _updateStatusBadge(res.data?.status);
                 _showToast('Pembayaran berhasil dicatat.');
 
-                // Kalau sudah lunas, redirect ke halaman show dengan refresh
-                if (res.data?.status === 'completed') {
-                    setTimeout(() => location.reload(), 1200);
-                }
+                // Jadwal dan kartu ringkasan dirender server: muat ulang agar ikut terbaru.
+                setTimeout(() => location.reload(), 1200);
             } else {
                 err.textContent = res.message || 'Gagal menyimpan.';
             }

@@ -31,7 +31,7 @@ class PembukuanController extends Controller
                 'shu'      => $neraca['shu_berjalan'],
             ],
             'recent'  => Journal::withSum('lines as total', 'debit')->orderByDesc('date')->orderByDesc('id')->limit(8)->get(),
-            'years'   => FiscalYear::orderByDesc('year')->get(),
+            'fiscalYears' => FiscalYear::orderByDesc('year')->get(),
             'journals'=> Journal::count(),
         ]);
     }

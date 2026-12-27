@@ -25,3 +25,5 @@
 .pb-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
 .pb-muted{color:var(--text-muted)}
 @media print{.pb-tabs,.pb-filters,.btn,.sidebar,.topbar,.no-print{display:none!important}}
+
+.dashboard-page .card > .card-body{padding:16px}
