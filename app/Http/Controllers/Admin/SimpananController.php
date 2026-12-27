@@ -7,6 +7,7 @@ use App\Http\Requests\AdjustSavingRequest;
 use App\Http\Requests\DepositSavingRequest;
 use App\Http\Requests\WithdrawSavingRequest;
 use App\Models\Savings;
+use App\Models\SavingTransaction;
 use App\Models\User;
 use App\Services\SavingService;
 use Illuminate\Http\JsonResponse;
@@ -154,6 +155,49 @@ class SimpananController extends Controller
     /*
     |--------------------------------------------------------------------------
     | EXPORT CSV
+    |--------------------------------------------------------------------------
+    */
+    /*
+    |--------------------------------------------------------------------------
+    | EXPORT TRANSACTIONS CSV — per anggota
+    |--------------------------------------------------------------------------
+    */
+    public function exportTransactions(User $anggota): StreamedResponse
+    {
+        $transactions = SavingTransaction::whereHas('savings', fn($q) =>
+            $q->where('user_id', $anggota->id)
+        )->with('savings')->latest()->get();
+
+        $filename = 'transaksi_' . str()->slug($anggota->name) . '_' . now()->format('Ymd') . '.csv';
+
+        return response()->streamDownload(function () use ($transactions) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($handle, ['No', 'Tanggal', 'Jenis Simpanan', 'Tipe', 'Nominal', 'Saldo Setelah', 'Keterangan']);
+
+            $no = 1;
+            foreach ($transactions as $tx) {
+                fputcsv($handle, [
+                    $no++,
+                    $tx->created_at->format('d/m/Y H:i'),
+                    ucfirst($tx->savings?->type ?? '-'),
+                    ucfirst($tx->type),
+                    $tx->amount,
+                    $tx->balance_after ?? '-',
+                    $tx->description ?? '-',
+                ]);
+            }
+            fclose($handle);
+        }, $filename, [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | EXPORT CSV — ringkasan simpanan semua anggota
     |--------------------------------------------------------------------------
     */
     public function export(Request $request): StreamedResponse

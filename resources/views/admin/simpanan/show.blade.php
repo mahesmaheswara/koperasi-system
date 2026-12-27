@@ -17,10 +17,14 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             Kembali
         </a>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="showSimpanan.openDeposit()">Setor</button>
             <button class="btn btn-outline btn-sm" onclick="showSimpanan.openTarik()">Tarik</button>
             <button class="btn btn-outline btn-sm" onclick="showSimpanan.openAdjust()">Adjust</button>
+            <a href="{{ route('admin.simpanan.export-transactions', $anggota) }}" class="btn btn-outline btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export Transaksi
+            </a>
         </div>
     </div>
 
@@ -184,6 +188,10 @@ const SHOW_SIMPANAN_ROUTES = {
     adjust:        '{{ route("admin.simpanan.adjust", $anggota) }}',
 };
 const ANGGOTA_BALANCES = @json($balances);
+
+// SIMPANAN_ROUTES alias untuk simpanan.js (doDeposit/doTarik/doAdjust)
+const SIMPANAN_ROUTES = SHOW_SIMPANAN_ROUTES;
 </script>
+<script src="{{ asset('js/pages/simpanan.js') }}"></script>
 <script src="{{ asset('js/pages/simpanan-show.js') }}"></script>
 @endpush

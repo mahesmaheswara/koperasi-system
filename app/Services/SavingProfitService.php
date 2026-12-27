@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Savings;
 use App\Models\SavingProfit;
 use App\Models\SavingRate;
+use App\Services\Ledger\LedgerPosting;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,7 @@ class SavingProfitService
             $principalAmount = (float) $savings->balance;
             $profitAmount    = round(
                 $principalAmount * ($rate->rate_percent / 12 / 100),
-                2
+                0
             );
 
             return [
@@ -118,7 +119,7 @@ class SavingProfitService
 
                 $profitAmount = round(
                     $principalAmount * ($rate->rate_percent / 12 / 100),
-                    2
+                    0
                 );
 
                 if ($profitAmount <= 0) {
@@ -145,7 +146,10 @@ class SavingProfitService
                     type:        Savings::TYPE_SUKARELA,
                     description: "Bagi Hasil " . $start->format('F Y'),
                     createdBy:   $distributedBy,
+                    postLedger:  false,     // non-tunai: dijurnal sebagai beban jasa sukarela
                 );
+
+                LedgerPosting::savingProfit($profit);
 
                 $results[] = [
                     'savings_id'    => $savings->id,

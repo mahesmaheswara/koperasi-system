@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Savings;
 use App\Models\SavingTransaction;
+use App\Services\Ledger\LedgerPosting;
 use Illuminate\Support\Facades\DB;
 
 class SavingService
@@ -18,17 +19,19 @@ class SavingService
         float  $amount,
         string $type        = Savings::TYPE_SUKARELA,
         string $description = null,
-        ?int   $createdBy   = null
+        ?int   $createdBy   = null,
+        bool   $postLedger  = true   // false = setoran non-tunai (bagi hasil/SHU) yang dijurnal sendiri oleh pemanggil
     ): array {
         if ($amount <= 0) {
             throw new \Exception('Nominal deposit harus lebih dari 0.');
         }
+        self::assertWholeRupiah($amount);
 
         if (!in_array($type, Savings::TYPES)) {
             throw new \Exception("Jenis simpanan '{$type}' tidak valid.");
         }
 
-        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy) {
+        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy, $postLedger) {
 
             $savings = Savings::getOrCreate($userId, $type);
             $savings->balance += $amount;
@@ -42,6 +45,10 @@ class SavingService
                 'description' => $description ?? "Setor {$type}",
                 'created_by'  => $createdBy,
             ]);
+
+            if ($postLedger) {
+                LedgerPosting::savingDeposit($transaction, $type);
+            }
 
             return [
                 'transaction' => $transaction,
@@ -61,13 +68,15 @@ class SavingService
         float  $amount,
         string $type        = Savings::TYPE_SUKARELA,
         string $description = null,
-        ?int   $createdBy   = null
+        ?int   $createdBy   = null,
+        bool   $postLedger  = true
     ): array {
         if ($amount <= 0) {
             throw new \Exception('Nominal penarikan harus lebih dari 0.');
         }
+        self::assertWholeRupiah($amount);
 
-        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy) {
+        return DB::transaction(function () use ($userId, $amount, $type, $description, $createdBy, $postLedger) {
 
             $savings = Savings::where('user_id', $userId)
                 ->where('type', $type)
@@ -93,6 +102,10 @@ class SavingService
                 'description' => $description ?? "Tarik {$type}",
                 'created_by'  => $createdBy,
             ]);
+
+            if ($postLedger) {
+                LedgerPosting::savingWithdrawal($transaction, $type);
+            }
 
             return [
                 'transaction' => $transaction,
@@ -183,5 +196,13 @@ class SavingService
         }
 
         return $query->get();
+    }
+
+    /** Buku besar bekerja dalam rupiah bulat; nominal simpanan juga harus bulat. */
+    private static function assertWholeRupiah(float $amount): void
+    {
+        if ($amount != floor($amount)) {
+            throw new \Exception('Nominal harus bilangan bulat (rupiah, tanpa desimal).');
+        }
     }
 }

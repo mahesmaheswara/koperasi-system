@@ -48,7 +48,7 @@ class SavingProfitSeeder extends Seeder
                 $principalAmount = (float) $savings->balance;
                 if ($principalAmount <= 0) continue;
 
-                $profitAmount = round($principalAmount * ($rate->rate_percent / 12 / 100), 2);
+                $profitAmount = round($principalAmount * ($rate->rate_percent / 12 / 100), 0);
                 if ($profitAmount <= 0) continue;
 
                 $distributedAt = $periodEnd->copy()->addDays(rand(1, 5));

@@ -253,16 +253,74 @@ const ratePage = {
         try {
             const res = await apiFetch(RATE_ROUTES.distribute, { method:'POST', body: JSON.stringify({ period_start: period + '-01' }) });
             if (res.success) {
-                alert(res.message);
-                location.reload();
-            } else { alert(res.message); }
-        } catch(e) { console.error(e); }
-        finally {
+                _showBagiHasilSuccessPopup(res.data, res.message);
+            } else {
+                // Tampilkan error yang jelas
+                const errBox = document.getElementById('distributeError');
+                if (errBox) {
+                    errBox.textContent = res.message || 'Gagal mendistribusikan bagi hasil.';
+                    errBox.style.display = 'block';
+                } else {
+                    alert(res.message || 'Gagal.');
+                }
+            }
+        } catch(e) {
+            console.error(e);
+            alert('Terjadi kesalahan koneksi.');
+        } finally {
             document.getElementById('btnDistributeText').textContent = 'Distribute Bagi Hasil';
             document.getElementById('btnDistribute').disabled = false;
         }
     },
 };
+
+function _showBagiHasilSuccessPopup(data, message) {
+    const existing = document.getElementById('modalBagiHasilSuccess');
+    if (existing) existing.remove();
+
+    const distributed = data?.distributed ?? 0;
+    const totalDist   = data?.total_distributed ?? 0;
+    const period      = data?.period_label ?? '';
+    const rateUsed    = data?.rate_percent ?? 0;
+    const skipped     = data?.skipped ?? 0;
+
+    const modal = document.createElement('div');
+    modal.id = 'modalBagiHasilSuccess';
+    modal.className = 'modal-backdrop open';
+    modal.style.zIndex = '9999';
+    modal.innerHTML = `
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+                <span class="modal-title">✅ Bagi Hasil Berhasil Didistribusikan</span>
+            </div>
+            <div class="modal-body">
+                <div style="background:var(--success-light,#d1fae5);border:1px solid #6ee7b7;border-radius:var(--radius-sm,8px);padding:16px;margin-bottom:16px;">
+                    <div style="font-size:.875rem;font-weight:700;color:#065f46;margin-bottom:10px;">Ringkasan Distribusi</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem;">
+                        <div><span style="color:var(--text-muted)">Periode:</span></div>
+                        <div style="font-weight:600">${period}</div>
+                        <div><span style="color:var(--text-muted)">Rate digunakan:</span></div>
+                        <div style="font-weight:600">${rateUsed}%/tahun</div>
+                        <div><span style="color:var(--text-muted)">Anggota diproses:</span></div>
+                        <div style="font-weight:600;color:#059669">${distributed} akun</div>
+                        ${skipped > 0 ? `<div><span style="color:var(--text-muted)">Dilewati:</span></div><div style="font-weight:600;color:var(--warning)">${skipped} akun (sudah pernah)</div>` : ''}
+                        <div><span style="color:var(--text-muted)">Total bagi hasil:</span></div>
+                        <div style="font-weight:700;color:#059669;font-size:.9rem">Rp ${(totalDist||0).toLocaleString('id-ID')}</div>
+                    </div>
+                </div>
+                <div style="font-size:.78rem;color:var(--text-muted)">
+                    Bagi hasil telah masuk ke saldo sukarela masing-masing anggota.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="document.getElementById('modalBagiHasilSuccess').remove(); location.reload();">
+                    OK, Kembali ke Halaman
+                </button>
+            </div>
+        </div>`;
+
+    document.body.appendChild(modal);
+}
 
 /* ── Search & filter ─────────────────────────────────────────── */
 function search(val)       { clearTimeout(_state.timer); _state.timer = setTimeout(() => { _state.search = val; _state.page = 1; loadTable(); }, 400); }
@@ -285,5 +343,9 @@ window.doTarik   = doTarik;
 window.doAdjust  = doAdjust;
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof SIMPANAN_ROUTES !== 'undefined') { loadSummary(); loadTable(); }
+    // Hanya jalankan loadSummary/loadTable di halaman index (bukan show)
+    if (typeof SIMPANAN_ROUTES !== 'undefined' && SIMPANAN_ROUTES.summary) {
+        loadSummary();
+        loadTable();
+    }
 });

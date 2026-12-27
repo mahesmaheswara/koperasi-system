@@ -72,6 +72,18 @@ class Savings extends Model
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Ambil simpanan berdasarkan user + type, buat baru kalau belum ada.
+     * Alias dari firstOrCreate — dipanggil oleh SavingService::deposit/adjust.
+     */
+    public static function getOrCreate(int $userId, string $type): static
+    {
+        return static::firstOrCreate(
+            ['user_id' => $userId, 'type' => $type],
+            ['balance' => 0, 'monthly_amount' => 0]
+        );
+    }
+
     public static function getBalanceByType(int $userId): array
     {
         $rows = static::where('user_id', $userId)->pluck('balance', 'type');
