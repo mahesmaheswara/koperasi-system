@@ -1,59 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Koperasi Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk koperasi simpan pinjam: anggota, simpanan, pinjaman, pembukuan berpasangan, dan pembagian SHU untuk Rapat Anggota Tahunan.
 
-## About Laravel
+![Pusat Kendali](docs/screenshots/10-dashboard-pusat-kendali.webp)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Semua data pada gambar adalah data fiktif.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Yang dikerjakan sistem ini
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Modul | Fungsi |
+|---|---|
+| Pusat Kendali | KPI, daftar tindakan menurut urgensi, dan delapan pemeriksaan kesehatan data |
+| Pinjaman | Angsuran bulat, pembayaran sebagian atau sekaligus, pelunasan dipercepat |
+| Simpanan | Pokok, wajib, sukarela, dan bagi hasil bulanan |
+| Pembukuan | Jurnal otomatis, neraca, laba rugi, rekonsiliasi, tutup buku |
+| SHU | Perhitungan dari buku besar, simulator, kontrol, laporan RAT A4 |
+| Portal anggota | Simpanan dan pinjaman milik sendiri |
 
-## Learning Laravel
+## Hal teknis yang menarik
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Uang tanpa pecahan.** Pinjaman Rp5.000.000 selama 12 bulan menjadi Rp449.000 lalu 11 x Rp441.000, tepat Rp5.300.000.
+- **Transaksi dan jurnal tersimpan bersama.** Keduanya berada dalam satu transaksi database.
+- **Aman diulang.** Tiap jurnal otomatis punya kunci unik, sehingga proses ulang tidak menggandakan catatan.
+- **Aturan terpisah dari database.** Kalkulator jadwal, alokasi, dan pelunasan bisa diuji sendiri.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Alur utama
 
-## Laravel Sponsors
+```mermaid
+flowchart LR
+    A[Simpanan dan pinjaman] --> B[Jurnal otomatis]
+    B --> C[Buku besar]
+    C --> D[Neraca dan laba rugi]
+    D --> E[Tutup buku]
+    E --> F[SHU anggota]
+    F --> G[Laporan RAT]
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Tampilan
 
-### Premium Partners
+| Detail pinjaman | Neraca |
+|---|---|
+| ![Detail pinjaman](docs/screenshots/32-pinjaman-detail.webp) | ![Neraca](docs/screenshots/54-neraca.webp) |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Ringkasan SHU | Portal anggota |
+|---|---|
+| ![SHU](docs/screenshots/61-shu-ringkasan.webp) | ![Portal](docs/screenshots/70-portal-dashboard.webp) |
 
-## Contributing
+[Lihat semua gambar](docs/screenshots/README.md)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Stack
 
-## Code of Conduct
+PHP 8.2+, Laravel 12, MySQL/MariaDB, Blade, JavaScript tanpa framework, Pest.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Mulai
 
-## Security Vulnerabilities
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+# buat database "koperasi" dan sesuaikan DB_* di .env
+php artisan migrate --seed
+php artisan ledger:backfill --opening-cash=auto
+npm install
+npm run build
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Panduan lengkap, akun contoh, dan penjadwal: [docs/09-instalasi.md](docs/09-instalasi.md).
 
-## License
+## Dokumentasi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Mulai dari [docs/README.md](docs/README.md): arsitektur, alur, aturan keuangan, model data, rute, pengujian, serta keamanan dan batasan.
+
+## Pembuat
+
+Anggara Maheswara, KopiDev.
