@@ -16,6 +16,12 @@
 
     {{-- Navigation --}}
     <nav class="sidebar-nav">
+        @php
+            $pendingCount = \App\Models\User::where('role','member')
+                ->where('status','pending')
+                ->whereNotNull('email_verified_at')
+                ->count();
+        @endphp
 
         <div class="sidebar-section-label">Menu</div>
 
@@ -47,6 +53,9 @@
                 </svg>
             </span>
             <span class="nav-item-label">Anggota</span>
+            @if($pendingCount > 0)
+            <span style="margin-left:auto;background:#f59e0b;color:#fff;border-radius:99px;padding:1px 7px;font-size:.65rem;font-weight:700;line-height:1.6;flex-shrink:0;">{{ $pendingCount }}</span>
+            @endif
         </a>
 
         {{-- Simpanan --}}
@@ -87,6 +96,21 @@
                 </svg>
             </span>
             <span class="nav-item-label">SHU</span>
+        </a>
+
+        {{-- Pembukuan --}}
+        <a href="{{ route('admin.pembukuan.index') }}"
+           class="nav-item {{ request()->routeIs('admin.pembukuan*') ? 'active' : '' }}">
+            <span class="nav-item-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    <line x1="9" y1="7" x2="16" y2="7"></line>
+                    <line x1="9" y1="11" x2="16" y2="11"></line>
+                </svg>
+            </span>
+            <span class="nav-item-label">Pembukuan</span>
         </a>
 
     </nav>

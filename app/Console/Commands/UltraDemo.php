@@ -12,7 +12,7 @@ use App\Models\SavingTransaction;
 use App\Models\Payment;
 use App\Services\SavingService;
 use App\Services\LoanService;
-use App\Services\PaymentService;
+use App\Services\Loan\RepaymentService;
 
 class UltraDemo extends Command
 {
@@ -138,9 +138,9 @@ class UltraDemo extends Command
 
             foreach ($installments as $installment) {
 
-                PaymentService::recordPayment(
-                    $loan,
-                    (float)$installment->total_amount
+                app(RepaymentService::class)->pay(
+                    $loan->id,
+                    (int) $installment->total_amount
                 );
             }
         }
